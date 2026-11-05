@@ -647,6 +647,7 @@ export type Database = {
       platform_has_admin: { Args: never; Returns: boolean }
       public_barbershop: { Args: { _slug: string }; Returns: Json }
       shares_shop: { Args: { _a: string; _b: string }; Returns: boolean }
+      shop_folder_is_active: { Args: { _folder: string }; Returns: boolean }
     }
     Enums: {
       appointment_status:
