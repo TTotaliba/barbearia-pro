@@ -36,6 +36,13 @@
       "when": 1793908830801,
       "tag": "0004_public_site_personalization",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793909678652,
+      "tag": "0005_fix_shop_storage_owner_policies",
+      "breakpoints": true
     }
   ]
 }
