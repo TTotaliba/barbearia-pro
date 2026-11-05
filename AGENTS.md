@@ -36,3 +36,7 @@ use the editor.
 - Money is integer cents; timestamps are timestamptz.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate); user access is loaded via `accessQuery` in `src/lib/access.ts`.
 - Domain code goes in `src/features/<domain>/` (api, components, schemas) as new stages are added.
+- Superadmin tenant management: DB reads/writes go through SECURITY DEFINER `admin_*` RPCs that check `is_platform_admin`; the service-role client is used only inside server functions for Auth invites/lookups, after verifying the caller — why: no admin keys in the browser and atomic creation of shop + settings + hours + owner membership.
+- Only platform admins may change `barbershops.status`/`plan` (trigger-enforced) — why: owners must not reactivate or re-plan their own shop.
+- Shop logos live in the private `barbershop-logos` bucket under `<barbershop_id>/`; `barbershop_settings.logo_url` stores the object path and UIs use signed URLs — why: public buckets are blocked in this workspace.
+- Public shop site (`/b/$slug`) reads only through the `public_barbershop` RPC (active shops, safe columns) — why: anon has no table grants.
