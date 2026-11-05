@@ -136,10 +136,10 @@ export function BarbershopForm({ mode, defaultValues, currentLogoPath, submittin
         <Field
           label="Identificador (slug)"
           id="f-slug" error={errors.slug?.message}
-          hint="Usado no endereço do site público: /b/identificador"
+          hint="Usado no endereço do site público: /identificador"
         >
           <div className="flex items-center rounded-md border border-input bg-background focus-within:ring-1 focus-within:ring-ring">
-            <span className="pl-3 text-sm text-muted-foreground">/b/</span>
+            <span className="pl-3 text-sm text-muted-foreground">/</span>
             <input
               id="f-slug"
               {...register("slug", {
