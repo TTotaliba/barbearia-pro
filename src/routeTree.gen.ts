@@ -12,10 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DefinirSenhaRouteImport } from './routes/definir-senha'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as BSlugRouteImport } from './routes/b.$slug'
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
+import { Route as AuthenticatedAdminBarbeariasIndexRouteImport } from './routes/_authenticated/admin/barbearias/index'
+import { Route as AuthenticatedAdminBarbeariasNovaRouteImport } from './routes/_authenticated/admin/barbearias/nova'
+import { Route as AuthenticatedAdminBarbeariasIdIndexRouteImport } from './routes/_authenticated/admin/barbearias/$id/index'
+import { Route as AuthenticatedAdminBarbeariasIdEditarRouteImport } from './routes/_authenticated/admin/barbearias/$id/editar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -31,10 +38,20 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DefinirSenhaRoute = DefinirSenhaRouteImport.update({
+  id: '/definir-senha',
+  path: '/definir-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
@@ -46,71 +63,144 @@ const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const BSlugRoute = BSlugRouteImport.update({
+  id: '/b/$slug',
+  path: '/b/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConviteTokenRoute = ConviteTokenRouteImport.update({
   id: '/convite/$token',
   path: '/convite/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminBarbeariasIndexRoute =
+  AuthenticatedAdminBarbeariasIndexRouteImport.update({
+    id: '/barbearias/',
+    path: '/barbearias/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminBarbeariasNovaRoute =
+  AuthenticatedAdminBarbeariasNovaRouteImport.update({
+    id: '/barbearias/nova',
+    path: '/barbearias/nova',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminBarbeariasIdIndexRoute =
+  AuthenticatedAdminBarbeariasIdIndexRouteImport.update({
+    id: '/barbearias/$id/',
+    path: '/barbearias/$id/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminBarbeariasIdEditarRoute =
+  AuthenticatedAdminBarbeariasIdEditarRouteImport.update({
+    id: '/barbearias/$id/editar',
+    path: '/barbearias/$id/editar',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/definir-senha': typeof DefinirSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/b/$slug': typeof BSlugRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/admin/barbearias/nova': typeof AuthenticatedAdminBarbeariasNovaRoute
+  '/admin/barbearias/': typeof AuthenticatedAdminBarbeariasIndexRoute
+  '/admin/barbearias/$id/editar': typeof AuthenticatedAdminBarbeariasIdEditarRoute
+  '/admin/barbearias/$id/': typeof AuthenticatedAdminBarbeariasIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/definir-senha': typeof DefinirSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/b/$slug': typeof BSlugRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/admin/barbearias/nova': typeof AuthenticatedAdminBarbeariasNovaRoute
+  '/admin/barbearias': typeof AuthenticatedAdminBarbeariasIndexRoute
+  '/admin/barbearias/$id/editar': typeof AuthenticatedAdminBarbeariasIdEditarRoute
+  '/admin/barbearias/$id': typeof AuthenticatedAdminBarbeariasIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/definir-senha': typeof DefinirSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
+  '/b/$slug': typeof BSlugRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/_authenticated/admin/barbearias/nova': typeof AuthenticatedAdminBarbeariasNovaRoute
+  '/_authenticated/admin/barbearias/': typeof AuthenticatedAdminBarbeariasIndexRoute
+  '/_authenticated/admin/barbearias/$id/editar': typeof AuthenticatedAdminBarbeariasIdEditarRoute
+  '/_authenticated/admin/barbearias/$id/': typeof AuthenticatedAdminBarbeariasIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/definir-senha'
     | '/reset-password'
+    | '/admin'
     | '/dashboard'
     | '/perfil'
+    | '/b/$slug'
     | '/convite/$token'
+    | '/admin/barbearias/nova'
+    | '/admin/barbearias/'
+    | '/admin/barbearias/$id/editar'
+    | '/admin/barbearias/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/definir-senha'
     | '/reset-password'
+    | '/admin'
     | '/dashboard'
     | '/perfil'
+    | '/b/$slug'
     | '/convite/$token'
+    | '/admin/barbearias/nova'
+    | '/admin/barbearias'
+    | '/admin/barbearias/$id/editar'
+    | '/admin/barbearias/$id'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/definir-senha'
     | '/reset-password'
+    | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/_authenticated/perfil'
+    | '/b/$slug'
     | '/convite/$token'
+    | '/_authenticated/admin/barbearias/nova'
+    | '/_authenticated/admin/barbearias/'
+    | '/_authenticated/admin/barbearias/$id/editar'
+    | '/_authenticated/admin/barbearias/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  DefinirSenhaRoute: typeof DefinirSenhaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  BSlugRoute: typeof BSlugRoute
   ConviteTokenRoute: typeof ConviteTokenRoute
 }
 
@@ -137,12 +227,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/definir-senha': {
+      id: '/definir-senha'
+      path: '/definir-senha'
+      fullPath: '/definir-senha'
+      preLoaderRoute: typeof DefinirSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
@@ -158,6 +262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPerfilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/b/$slug': {
+      id: '/b/$slug'
+      path: '/b/$slug'
+      fullPath: '/b/$slug'
+      preLoaderRoute: typeof BSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/convite/$token': {
       id: '/convite/$token'
       path: '/convite/$token'
@@ -165,15 +276,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConviteTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/barbearias/': {
+      id: '/_authenticated/admin/barbearias/'
+      path: '/barbearias'
+      fullPath: '/admin/barbearias/'
+      preLoaderRoute: typeof AuthenticatedAdminBarbeariasIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/barbearias/nova': {
+      id: '/_authenticated/admin/barbearias/nova'
+      path: '/barbearias/nova'
+      fullPath: '/admin/barbearias/nova'
+      preLoaderRoute: typeof AuthenticatedAdminBarbeariasNovaRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/barbearias/$id/': {
+      id: '/_authenticated/admin/barbearias/$id/'
+      path: '/barbearias/$id'
+      fullPath: '/admin/barbearias/$id/'
+      preLoaderRoute: typeof AuthenticatedAdminBarbeariasIdIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/barbearias/$id/editar': {
+      id: '/_authenticated/admin/barbearias/$id/editar'
+      path: '/barbearias/$id/editar'
+      fullPath: '/admin/barbearias/$id/editar'
+      preLoaderRoute: typeof AuthenticatedAdminBarbeariasIdEditarRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
   }
 }
 
+interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminBarbeariasNovaRoute: typeof AuthenticatedAdminBarbeariasNovaRoute
+  AuthenticatedAdminBarbeariasIndexRoute: typeof AuthenticatedAdminBarbeariasIndexRoute
+  AuthenticatedAdminBarbeariasIdEditarRoute: typeof AuthenticatedAdminBarbeariasIdEditarRoute
+  AuthenticatedAdminBarbeariasIdIndexRoute: typeof AuthenticatedAdminBarbeariasIdIndexRoute
+}
+
+const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
+  {
+    AuthenticatedAdminBarbeariasNovaRoute:
+      AuthenticatedAdminBarbeariasNovaRoute,
+    AuthenticatedAdminBarbeariasIndexRoute:
+      AuthenticatedAdminBarbeariasIndexRoute,
+    AuthenticatedAdminBarbeariasIdEditarRoute:
+      AuthenticatedAdminBarbeariasIdEditarRoute,
+    AuthenticatedAdminBarbeariasIdIndexRoute:
+      AuthenticatedAdminBarbeariasIdIndexRoute,
+  }
+
+const AuthenticatedAdminRouteRouteWithChildren =
+  AuthenticatedAdminRouteRoute._addFileChildren(
+    AuthenticatedAdminRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
 }
@@ -185,7 +350,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  DefinirSenhaRoute: DefinirSenhaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  BSlugRoute: BSlugRoute,
   ConviteTokenRoute: ConviteTokenRoute,
 }
 export const routeTree = rootRouteImport

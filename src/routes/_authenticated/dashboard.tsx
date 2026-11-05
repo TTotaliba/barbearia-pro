@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldCheck, Store, Hourglass } from "lucide-react";
 import { toast } from "sonner";
@@ -46,8 +46,11 @@ function Dashboard() {
             <h2 className="text-xl font-semibold">Acesso Superadmin</h2>
           </div>
           <p className="mt-2 max-w-xl text-sm opacity-80">
-            Você administra a plataforma inteira. O painel de barbearias chega na próxima etapa.
+            Você administra a plataforma inteira: cadastre barbearias, convide proprietários e controle o status de cada uma.
           </p>
+          <Button asChild variant="secondary" className="mt-4">
+            <Link to="/admin/barbearias">Gerenciar barbearias</Link>
+          </Button>
         </section>
       )}
 
