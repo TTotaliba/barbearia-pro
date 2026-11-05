@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { useLogoUrl } from "../api";
 
-export function ShopLogo({ path, name, className }: { path?: string | null; name: string; className?: string }) {
+export function ShopLogo({ path, name, className }: { path?: string | null | undefined; name: string; className?: string | undefined }) {
   const { data: url } = useLogoUrl(path);
   const initials = name
     .split(/\s+/)

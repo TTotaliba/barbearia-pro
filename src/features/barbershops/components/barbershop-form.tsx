@@ -17,12 +17,12 @@ export interface LogoChange {
 
 interface Props {
   mode: "create" | "edit";
-  defaultValues?: Partial<CreateBarbershopInput>;
-  currentLogoPath?: string | null;
+  defaultValues?: Partial<CreateBarbershopInput> | undefined;
+  currentLogoPath?: string | null | undefined;
   submitting: boolean;
   submitLabel: string;
   onSubmit: (values: CreateBarbershopInput, logo: LogoChange) => void;
-  footer?: ReactNode;
+  footer?: ReactNode | undefined;
 }
 
 const empty: CreateBarbershopInput = {
@@ -220,7 +220,7 @@ function Section({ title, description, children }: { title: string; description:
   );
 }
 
-function Field({ id, label, error, hint, className, children }: { id?: string; label: string; error?: string; hint?: string; className?: string; children: ReactNode }) {
+function Field({ id, label, error, hint, className, children }: { id?: string | undefined; label: string; error?: string | undefined; hint?: string | undefined; className?: string | undefined; children: ReactNode }) {
   return (
     <div className={cn("space-y-2", className)}>
       <Label htmlFor={id}>{label}</Label>

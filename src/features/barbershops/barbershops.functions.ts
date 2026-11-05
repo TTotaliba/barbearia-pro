@@ -24,7 +24,7 @@ async function assertPlatformAdmin(supabase: SupabaseClient<Database>, userId: s
  */
 export const createBarbershop = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ shop: createBarbershopSchema, origin: originSchema }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -86,7 +86,7 @@ export const createBarbershop = createServerFn({ method: "POST" })
 /** Re-sends the password-setup invite to an owner who never signed in. */
 export const resendOwnerInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ barbershopId: z.string().uuid(), userId: z.string().uuid(), origin: originSchema }).parse(input),
   )
   .handler(async ({ data, context }) => {

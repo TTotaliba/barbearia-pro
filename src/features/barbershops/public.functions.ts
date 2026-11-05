@@ -20,7 +20,7 @@ export interface PublicBarbershop {
 
 /** Public, read-only: returns only safe fields of an active barbershop. */
 export const getPublicBarbershop = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => z.object({ slug: z.string().min(1).max(60) }).parse(input))
+  .validator((input: unknown) => z.object({ slug: z.string().min(1).max(60) }).parse(input))
   .handler(async ({ data }): Promise<PublicBarbershop | null> => {
     const url = process.env["SUPABASE_URL"]!;
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
