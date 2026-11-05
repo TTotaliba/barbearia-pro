@@ -309,7 +309,15 @@ export function SiteTemplate({ site }: { site: SiteData }) {
               <Eyebrow className="text-[var(--shop-primary)]">Equipe</Eyebrow>
               <h2 className="mt-5 font-display text-4xl font-semibold md:text-6xl">Mestres da tesoura</h2>
             </Reveal>
-            <div className="mt-16 grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
+            <div
+              className={cn(
+                "mt-16 grid grid-cols-2 gap-4 md:gap-6",
+                site.team.length === 1 && "max-w-sm grid-cols-1",
+                site.team.length === 2 && "max-w-3xl",
+                site.team.length % 3 === 0 && site.team.length % 4 !== 0 && "lg:grid-cols-3",
+                site.team.length > 3 && (site.team.length % 3 !== 0 || site.team.length % 4 === 0) && "lg:grid-cols-4",
+              )}
+            >
               {site.team.map((t, i) => (
                 <Reveal key={t.id} delay={(i % 4) * 100}>
                   <figure className="group relative aspect-[3/4] overflow-hidden bg-site-graphite">

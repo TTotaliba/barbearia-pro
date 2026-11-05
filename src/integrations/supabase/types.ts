@@ -641,6 +641,7 @@ export type Database = {
           status: Database["public"]["Enums"]["shop_status"]
         }[]
       }
+      can_manage_shop_folder: { Args: { _folder: string }; Returns: boolean }
       claim_platform_admin: { Args: never; Returns: boolean }
       has_shop_role: {
         Args: {
