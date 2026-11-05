@@ -2,8 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
+import { buildSiteData, collectImagePaths, type SiteData, type SiteHours, type SiteService } from "./model";
+import { parseSiteContent } from "./schemas";
 
-export interface PublicBarbershop {
+interface PublicShopRow {
   name: string;
   slug: string;
   address: string | null;
@@ -11,17 +13,18 @@ export interface PublicBarbershop {
   whatsapp: string | null;
   email: string | null;
   logo_url: string | null;
-  logoSignedUrl: string | null;
   primary_color: string;
   secondary_color: string;
-  hours: { weekday: number; opens_at: string | null; closes_at: string | null; closed: boolean }[];
-  services: { name: string; description: string | null; price_cents: number; duration_min: number }[];
+  timezone: string | null;
+  site: unknown;
+  hours: SiteHours[];
+  services: SiteService[];
 }
 
-/** Public, read-only: returns only safe fields of an active barbershop. */
-export const getPublicBarbershop = createServerFn({ method: "GET" })
+/** Public, read-only: published site of an active barbershop (never the owner's draft). */
+export const getPublicSite = createServerFn({ method: "GET" })
   .validator((input: unknown) => z.object({ slug: z.string().min(1).max(60) }).parse(input))
-  .handler(async ({ data }): Promise<PublicBarbershop | null> => {
+  .handler(async ({ data }): Promise<SiteData | null> => {
     const url = process.env["SUPABASE_URL"]!;
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
     const sb = createClient<Database>(url, key, {
@@ -36,18 +39,21 @@ export const getPublicBarbershop = createServerFn({ method: "GET" })
       },
     });
 
-    const { data: shop, error } = await sb.rpc("public_barbershop", { _slug: data.slug });
+    const { data: shop, error } = await sb.rpc("public_barbershop", { _slug: data.slug.toLowerCase() });
     if (error) {
-      console.error("[getPublicBarbershop]", error);
+      console.error("[getPublicSite]", error);
       throw new Error("Não foi possível carregar a barbearia.");
     }
     if (!shop) return null;
-    const s = shop as unknown as Omit<PublicBarbershop, "logoSignedUrl">;
+    const row = shop as unknown as PublicShopRow;
+    const content = parseSiteContent(row.site);
 
-    let logoSignedUrl: string | null = null;
-    if (s.logo_url) {
-      const { data: signed } = await sb.storage.from("barbershop-logos").createSignedUrl(s.logo_url, 60 * 60 * 24);
-      logoSignedUrl = signed?.signedUrl ?? null;
+    const paths = collectImagePaths(content, row.logo_url);
+    const urls: Record<string, string> = {};
+    if (paths.length) {
+      const { data: signed, error: signErr } = await sb.storage.from("barbershop-logos").createSignedUrls(paths, 60 * 60 * 24);
+      if (signErr) console.error("[getPublicSite] sign", signErr);
+      for (const s of signed ?? []) if (s.path && s.signedUrl) urls[s.path] = s.signedUrl;
     }
-    return { ...s, logoSignedUrl };
+    return buildSiteData(row, content, urls);
   });
