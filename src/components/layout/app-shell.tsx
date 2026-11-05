@@ -21,7 +21,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const bare = useMatches({ select: (ms) => ms.some((m) => m.staticData?.bare) });
   const { data: access } = useQuery(accessQuery());
-  const ownedShops = access?.shops.filter((s) => s.role === "owner") ?? [];
+  const ownedShops = access?.shops.filter((s) => s.role === "owner" && s.barbershop.status === "active") ?? [];
 
   async function signOut() {
     await queryClient.cancelQueries();
