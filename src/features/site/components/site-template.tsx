@@ -518,9 +518,9 @@ export function SiteTemplate({ site }: { site: SiteData }) {
       {/* ---------- Mobile booking bar ---------- */}
       <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-site-cream/10 bg-site-ink/95 p-3 backdrop-blur-md md:hidden">
         <BookingButton shop={site} className="flex-1 py-3.5" />
-        {site.whatsapp && (
-          <a href={whatsappLink(site.whatsapp)} target="_blank" rel="noreferrer" aria-label="Falar no WhatsApp" className="grid w-14 place-items-center border border-site-cream/20">
-            <MessageCircle className="h-5 w-5" />
+        {site.phone && (
+          <a href={`tel:+55${site.phone.length > 11 ? site.phone.slice(2) : site.phone}`} aria-label="Ligar para a barbearia" className="grid w-14 place-items-center border border-site-cream/20">
+            <Phone className="h-5 w-5" />
           </a>
         )}
       </div>
