@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, Json } from "@/integrations/supabase/types";
 import { buildSiteData, collectImagePaths, type SiteData } from "./model";
 import { draftFrom, parseSiteContent, type ShopIdentity, type SiteDraft } from "./schemas";
 import { compressImage, validateSiteImage } from "./image";
@@ -101,7 +101,7 @@ export const sitePreviewQuery = (shopId: string) =>
 export async function saveDraft(shopId: string, values: SiteDraft) {
   const { data, error } = await supabase
     .from("barbershop_settings")
-    .update({ site_draft: values as unknown as Database["public"]["Tables"]["barbershop_settings"]["Update"]["site_draft"] })
+    .update({ site_draft: values as unknown as Json })
     .eq("barbershop_id", shopId)
     .select("barbershop_id");
   if (error) throw error;
