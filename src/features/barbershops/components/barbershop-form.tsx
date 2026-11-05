@@ -129,18 +129,19 @@ export function BarbershopForm({ mode, defaultValues, currentLogoPath, submittin
           </div>
         </div>
 
-        <Field label="Nome do estabelecimento" error={errors.name?.message} className="sm:col-span-2">
-          <Input {...register("name")} placeholder="Ex.: Barbearia do Centro" maxLength={120} />
+        <Field label="Nome do estabelecimento" id="f-name" error={errors.name?.message} className="sm:col-span-2">
+          <Input id="f-name" {...register("name")} placeholder="Ex.: Barbearia do Centro" maxLength={120} />
         </Field>
 
         <Field
           label="Identificador (slug)"
-          error={errors.slug?.message}
+          id="f-slug" error={errors.slug?.message}
           hint="Usado no endereço do site público: /b/identificador"
         >
           <div className="flex items-center rounded-md border border-input bg-background focus-within:ring-1 focus-within:ring-ring">
             <span className="pl-3 text-sm text-muted-foreground">/b/</span>
             <input
+              id="f-slug"
               {...register("slug", {
                 onChange: (e) => {
                   slugTouched.current = true;
@@ -171,17 +172,17 @@ export function BarbershopForm({ mode, defaultValues, currentLogoPath, submittin
           </div>
         </Field>
 
-        <Field label="Endereço" error={errors.address?.message} className="sm:col-span-2">
-          <Input {...register("address")} placeholder="Rua, número, bairro, cidade - UF" maxLength={300} />
+        <Field label="Endereço" id="f-address" error={errors.address?.message} className="sm:col-span-2">
+          <Input id="f-address" {...register("address")} placeholder="Rua, número, bairro, cidade - UF" maxLength={300} />
         </Field>
-        <Field label="Telefone" error={errors.phone?.message}>
-          <Input {...register("phone")} inputMode="tel" placeholder="(11) 3333-4444" />
+        <Field label="Telefone" id="f-phone" error={errors.phone?.message}>
+          <Input id="f-phone" {...register("phone")} inputMode="tel" placeholder="(11) 3333-4444" />
         </Field>
-        <Field label="WhatsApp" error={errors.whatsapp?.message}>
-          <Input {...register("whatsapp")} inputMode="tel" placeholder="(11) 98765-4321" />
+        <Field label="WhatsApp" id="f-whatsapp" error={errors.whatsapp?.message}>
+          <Input id="f-whatsapp" {...register("whatsapp")} inputMode="tel" placeholder="(11) 98765-4321" />
         </Field>
-        <Field label="E-mail do estabelecimento" error={errors.email?.message} className="sm:col-span-2">
-          <Input {...register("email")} type="email" placeholder="contato@barbearia.com" />
+        <Field label="E-mail do estabelecimento" id="f-email" error={errors.email?.message} className="sm:col-span-2">
+          <Input id="f-email" {...register("email")} type="email" placeholder="contato@barbearia.com" />
         </Field>
       </Section>
 
@@ -190,11 +191,11 @@ export function BarbershopForm({ mode, defaultValues, currentLogoPath, submittin
           title="Proprietário"
           description="Ele receberá um e-mail para criar a própria senha e terá acesso apenas a esta barbearia, como Dono."
         >
-          <Field label="Nome do proprietário" error={errors.ownerName?.message}>
-            <Input {...register("ownerName")} maxLength={100} autoComplete="off" />
+          <Field label="Nome do proprietário" id="f-ownerName" error={errors.ownerName?.message}>
+            <Input id="f-ownerName" {...register("ownerName")} maxLength={100} autoComplete="off" />
           </Field>
-          <Field label="E-mail do proprietário" error={errors.ownerEmail?.message}>
-            <Input {...register("ownerEmail")} type="email" autoComplete="off" />
+          <Field label="E-mail do proprietário" id="f-ownerEmail" error={errors.ownerEmail?.message}>
+            <Input id="f-ownerEmail" {...register("ownerEmail")} type="email" autoComplete="off" />
           </Field>
         </Section>
       )}
@@ -219,10 +220,10 @@ function Section({ title, description, children }: { title: string; description:
   );
 }
 
-function Field({ label, error, hint, className, children }: { label: string; error?: string; hint?: string; className?: string; children: ReactNode }) {
+function Field({ id, label, error, hint, className, children }: { id?: string; label: string; error?: string; hint?: string; className?: string; children: ReactNode }) {
   return (
     <div className={cn("space-y-2", className)}>
-      <Label>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       {children}
       {error ? <p className="text-xs text-destructive">{error}</p> : hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
