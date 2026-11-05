@@ -174,31 +174,43 @@ export type Database = {
       }
       barbershops: {
         Row: {
+          address: string | null
           created_at: string
+          email: string | null
           id: string
           name: string
+          phone: string | null
           plan: string
           slug: string
           status: Database["public"]["Enums"]["shop_status"]
           updated_at: string
+          whatsapp: string | null
         }
         Insert: {
+          address?: string | null
           created_at?: string
+          email?: string | null
           id?: string
           name: string
+          phone?: string | null
           plan?: string
           slug: string
           status?: Database["public"]["Enums"]["shop_status"]
           updated_at?: string
+          whatsapp?: string | null
         }
         Update: {
+          address?: string | null
           created_at?: string
+          email?: string | null
           id?: string
           name?: string
+          phone?: string | null
           plan?: string
           slug?: string
           status?: Database["public"]["Enums"]["shop_status"]
           updated_at?: string
+          whatsapp?: string | null
         }
         Relationships: []
       }
@@ -591,6 +603,35 @@ export type Database = {
     }
     Functions: {
       accept_invitation: { Args: { _token: string }; Returns: string }
+      admin_create_barbershop: {
+        Args: {
+          _address: string
+          _email: string
+          _name: string
+          _owner_id: string
+          _phone: string
+          _slug: string
+          _status: Database["public"]["Enums"]["shop_status"]
+          _whatsapp: string
+        }
+        Returns: string
+      }
+      admin_find_user: { Args: { _email: string }; Returns: string }
+      admin_get_barbershop: { Args: { _id: string }; Returns: Json }
+      admin_list_barbershops: {
+        Args: never
+        Returns: {
+          created_at: string
+          id: string
+          name: string
+          owner_activated: boolean
+          owner_email: string
+          owner_id: string
+          owner_name: string
+          slug: string
+          status: Database["public"]["Enums"]["shop_status"]
+        }[]
+      }
       claim_platform_admin: { Args: never; Returns: boolean }
       has_shop_role: {
         Args: {
@@ -604,6 +645,7 @@ export type Database = {
       is_platform_admin: { Args: { _uid: string }; Returns: boolean }
       my_membership_id: { Args: { _shop: string }; Returns: string }
       platform_has_admin: { Args: never; Returns: boolean }
+      public_barbershop: { Args: { _slug: string }; Returns: Json }
       shares_shop: { Args: { _a: string; _b: string }; Returns: boolean }
     }
     Enums: {

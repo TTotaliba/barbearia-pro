@@ -8,6 +8,13 @@
       "when": 1793905209745,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793906594643,
+      "tag": "0001_superadmin_barbershop_management",
+      "breakpoints": true
     }
   ]
 }
