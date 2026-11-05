@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { ShieldCheck, Store, Hourglass } from "lucide-react";
+import { ExternalLink, Hourglass, Palette, ShieldCheck, Store } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { accessQuery, ROLE_LABEL } from "@/lib/access";
@@ -68,6 +68,22 @@ function Dashboard() {
                   <Badge variant="secondary">{ROLE_LABEL[s.role]}</Badge>
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">/{s.barbershop.slug}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {s.role === "owner" && s.barbershop.status === "active" && (
+                    <Button asChild size="sm">
+                      <Link to="/painel/$shopId/site" params={{ shopId: s.barbershop.id }}>
+                        <Palette className="h-4 w-4" /> Personalizar site
+                      </Link>
+                    </Button>
+                  )}
+                  {s.barbershop.status === "active" && (
+                    <Button asChild size="sm" variant="outline">
+                      <a href={`/${s.barbershop.slug}`} target="_blank" rel="noreferrer">
+                        <ExternalLink className="h-4 w-4" /> Ver site
+                      </a>
+                    </Button>
+                  )}
+                </div>
               </div>
             ))}
           </div>
