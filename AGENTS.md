@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture rules
+- Multi-tenant: every tenant table carries `barbershop_id`; isolation is enforced only by RLS using SECURITY DEFINER helpers (`is_member`, `has_shop_role`, `is_platform_admin`, `my_membership_id`) — never rely on client-side filtering.
+- Superadmin lives in `platform_admins`; owner/barber roles live in `memberships` (user × shop × role). Never store roles on profiles.
+- Cross-tenant FK integrity is enforced by the `check_same_shop` trigger; commissions are written only by trigger.
+- Money is integer cents; timestamps are timestamptz.
+- Signed-in pages live under `src/routes/_authenticated/` (client-only gate); user access is loaded via `accessQuery` in `src/lib/access.ts`.
+- Domain code goes in `src/features/<domain>/` (api, components, schemas) as new stages are added.
