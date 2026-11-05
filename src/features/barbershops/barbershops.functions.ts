@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createBarbershopSchema } from "./schemas";
 
@@ -9,9 +11,7 @@ const originSchema = z
   .refine((v) => /^https?:\/\//.test(v), "Origem inválida")
   .transform((v) => new URL(v).origin);
 
-type AuthedSupabase = { rpc: (fn: "is_platform_admin", args: { _uid: string }) => PromiseLike<{ data: boolean | null; error: unknown }> };
-
-async function assertPlatformAdmin(supabase: AuthedSupabase, userId: string) {
+async function assertPlatformAdmin(supabase: SupabaseClient<Database>, userId: string) {
   const { data, error } = await supabase.rpc("is_platform_admin", { _uid: userId });
   if (error || !data) throw new Error("Acesso restrito ao Superadmin.");
 }
