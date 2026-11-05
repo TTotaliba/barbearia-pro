@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { useFieldArray, useForm, type FieldErrors } from "react-hook-form";
+import { useFieldArray, useForm, type FieldErrors, type UseFormRegisterReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
@@ -517,7 +517,7 @@ function GalleryItem({
   path, captionProps, captionId, error, first, last, onMove, onRemove,
 }: {
   path: string;
-  captionProps: ReturnType<ReturnType<typeof useForm<SiteDraftInput, unknown, SiteDraft>>["register"]>;
+  captionProps: UseFormRegisterReturn;
   captionId: string;
   error?: string | undefined;
   first: boolean;
