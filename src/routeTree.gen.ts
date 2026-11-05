@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DefinirSenhaRouteImport } from './routes/definir-senha'
@@ -19,14 +20,22 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
 import { Route as BSlugRouteImport } from './routes/b.$slug'
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
+import { Route as AuthenticatedPainelShopIdRouteRouteImport } from './routes/_authenticated/painel/$shopId/route'
 import { Route as AuthenticatedAdminBarbeariasIndexRouteImport } from './routes/_authenticated/admin/barbearias/index'
 import { Route as AuthenticatedAdminBarbeariasNovaRouteImport } from './routes/_authenticated/admin/barbearias/nova'
+import { Route as AuthenticatedPainelShopIdPreviaRouteImport } from './routes/_authenticated/painel/$shopId/previa'
+import { Route as AuthenticatedPainelShopIdSiteRouteImport } from './routes/_authenticated/painel/$shopId/site'
 import { Route as AuthenticatedAdminBarbeariasIdIndexRouteImport } from './routes/_authenticated/admin/barbearias/$id/index'
 import { Route as AuthenticatedAdminBarbeariasIdEditarRouteImport } from './routes/_authenticated/admin/barbearias/$id/editar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugRoute = SlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -73,6 +82,12 @@ const ConviteTokenRoute = ConviteTokenRouteImport.update({
   path: '/convite/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedPainelShopIdRouteRoute =
+  AuthenticatedPainelShopIdRouteRouteImport.update({
+    id: '/painel/$shopId',
+    path: '/painel/$shopId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminBarbeariasIndexRoute =
   AuthenticatedAdminBarbeariasIndexRouteImport.update({
     id: '/barbearias/',
@@ -84,6 +99,18 @@ const AuthenticatedAdminBarbeariasNovaRoute =
     id: '/barbearias/nova',
     path: '/barbearias/nova',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedPainelShopIdPreviaRoute =
+  AuthenticatedPainelShopIdPreviaRouteImport.update({
+    id: '/previa',
+    path: '/previa',
+    getParentRoute: () => AuthenticatedPainelShopIdRouteRoute,
+  } as any)
+const AuthenticatedPainelShopIdSiteRoute =
+  AuthenticatedPainelShopIdSiteRouteImport.update({
+    id: '/site',
+    path: '/site',
+    getParentRoute: () => AuthenticatedPainelShopIdRouteRoute,
   } as any)
 const AuthenticatedAdminBarbeariasIdIndexRoute =
   AuthenticatedAdminBarbeariasIdIndexRouteImport.update({
@@ -100,6 +127,7 @@ const AuthenticatedAdminBarbeariasIdEditarRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/auth': typeof AuthRoute
   '/definir-senha': typeof DefinirSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -108,13 +136,17 @@ export interface FileRoutesByFullPath {
   '/perfil': typeof AuthenticatedPerfilRoute
   '/b/$slug': typeof BSlugRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/painel/$shopId': typeof AuthenticatedPainelShopIdRouteRouteWithChildren
   '/admin/barbearias/nova': typeof AuthenticatedAdminBarbeariasNovaRoute
+  '/painel/$shopId/previa': typeof AuthenticatedPainelShopIdPreviaRoute
+  '/painel/$shopId/site': typeof AuthenticatedPainelShopIdSiteRoute
   '/admin/barbearias/': typeof AuthenticatedAdminBarbeariasIndexRoute
   '/admin/barbearias/$id/editar': typeof AuthenticatedAdminBarbeariasIdEditarRoute
   '/admin/barbearias/$id/': typeof AuthenticatedAdminBarbeariasIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/auth': typeof AuthRoute
   '/definir-senha': typeof DefinirSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -123,7 +155,10 @@ export interface FileRoutesByTo {
   '/perfil': typeof AuthenticatedPerfilRoute
   '/b/$slug': typeof BSlugRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/painel/$shopId': typeof AuthenticatedPainelShopIdRouteRouteWithChildren
   '/admin/barbearias/nova': typeof AuthenticatedAdminBarbeariasNovaRoute
+  '/painel/$shopId/previa': typeof AuthenticatedPainelShopIdPreviaRoute
+  '/painel/$shopId/site': typeof AuthenticatedPainelShopIdSiteRoute
   '/admin/barbearias': typeof AuthenticatedAdminBarbeariasIndexRoute
   '/admin/barbearias/$id/editar': typeof AuthenticatedAdminBarbeariasIdEditarRoute
   '/admin/barbearias/$id': typeof AuthenticatedAdminBarbeariasIdIndexRoute
@@ -132,6 +167,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/$slug': typeof SlugRoute
   '/auth': typeof AuthRoute
   '/definir-senha': typeof DefinirSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -140,7 +176,10 @@ export interface FileRoutesById {
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/b/$slug': typeof BSlugRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/_authenticated/painel/$shopId': typeof AuthenticatedPainelShopIdRouteRouteWithChildren
   '/_authenticated/admin/barbearias/nova': typeof AuthenticatedAdminBarbeariasNovaRoute
+  '/_authenticated/painel/$shopId/previa': typeof AuthenticatedPainelShopIdPreviaRoute
+  '/_authenticated/painel/$shopId/site': typeof AuthenticatedPainelShopIdSiteRoute
   '/_authenticated/admin/barbearias/': typeof AuthenticatedAdminBarbeariasIndexRoute
   '/_authenticated/admin/barbearias/$id/editar': typeof AuthenticatedAdminBarbeariasIdEditarRoute
   '/_authenticated/admin/barbearias/$id/': typeof AuthenticatedAdminBarbeariasIdIndexRoute
@@ -149,6 +188,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$slug'
     | '/auth'
     | '/definir-senha'
     | '/reset-password'
@@ -157,13 +197,17 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/b/$slug'
     | '/convite/$token'
+    | '/painel/$shopId'
     | '/admin/barbearias/nova'
+    | '/painel/$shopId/previa'
+    | '/painel/$shopId/site'
     | '/admin/barbearias/'
     | '/admin/barbearias/$id/editar'
     | '/admin/barbearias/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$slug'
     | '/auth'
     | '/definir-senha'
     | '/reset-password'
@@ -172,7 +216,10 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/b/$slug'
     | '/convite/$token'
+    | '/painel/$shopId'
     | '/admin/barbearias/nova'
+    | '/painel/$shopId/previa'
+    | '/painel/$shopId/site'
     | '/admin/barbearias'
     | '/admin/barbearias/$id/editar'
     | '/admin/barbearias/$id'
@@ -180,6 +227,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/$slug'
     | '/auth'
     | '/definir-senha'
     | '/reset-password'
@@ -188,7 +236,10 @@ export interface FileRouteTypes {
     | '/_authenticated/perfil'
     | '/b/$slug'
     | '/convite/$token'
+    | '/_authenticated/painel/$shopId'
     | '/_authenticated/admin/barbearias/nova'
+    | '/_authenticated/painel/$shopId/previa'
+    | '/_authenticated/painel/$shopId/site'
     | '/_authenticated/admin/barbearias/'
     | '/_authenticated/admin/barbearias/$id/editar'
     | '/_authenticated/admin/barbearias/$id/'
@@ -197,6 +248,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  SlugRoute: typeof SlugRoute
   AuthRoute: typeof AuthRoute
   DefinirSenhaRoute: typeof DefinirSenhaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -211,6 +263,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug': {
+      id: '/$slug'
+      path: '/$slug'
+      fullPath: '/$slug'
+      preLoaderRoute: typeof SlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -276,6 +335,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConviteTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/painel/$shopId': {
+      id: '/_authenticated/painel/$shopId'
+      path: '/painel/$shopId'
+      fullPath: '/painel/$shopId'
+      preLoaderRoute: typeof AuthenticatedPainelShopIdRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/barbearias/': {
       id: '/_authenticated/admin/barbearias/'
       path: '/barbearias'
@@ -289,6 +355,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/barbearias/nova'
       preLoaderRoute: typeof AuthenticatedAdminBarbeariasNovaRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/painel/$shopId/previa': {
+      id: '/_authenticated/painel/$shopId/previa'
+      path: '/previa'
+      fullPath: '/painel/$shopId/previa'
+      preLoaderRoute: typeof AuthenticatedPainelShopIdPreviaRouteImport
+      parentRoute: typeof AuthenticatedPainelShopIdRouteRoute
+    }
+    '/_authenticated/painel/$shopId/site': {
+      id: '/_authenticated/painel/$shopId/site'
+      path: '/site'
+      fullPath: '/painel/$shopId/site'
+      preLoaderRoute: typeof AuthenticatedPainelShopIdSiteRouteImport
+      parentRoute: typeof AuthenticatedPainelShopIdRouteRoute
     }
     '/_authenticated/admin/barbearias/$id/': {
       id: '/_authenticated/admin/barbearias/$id/'
@@ -331,16 +411,35 @@ const AuthenticatedAdminRouteRouteWithChildren =
     AuthenticatedAdminRouteRouteChildren,
   )
 
+interface AuthenticatedPainelShopIdRouteRouteChildren {
+  AuthenticatedPainelShopIdPreviaRoute: typeof AuthenticatedPainelShopIdPreviaRoute
+  AuthenticatedPainelShopIdSiteRoute: typeof AuthenticatedPainelShopIdSiteRoute
+}
+
+const AuthenticatedPainelShopIdRouteRouteChildren: AuthenticatedPainelShopIdRouteRouteChildren =
+  {
+    AuthenticatedPainelShopIdPreviaRoute: AuthenticatedPainelShopIdPreviaRoute,
+    AuthenticatedPainelShopIdSiteRoute: AuthenticatedPainelShopIdSiteRoute,
+  }
+
+const AuthenticatedPainelShopIdRouteRouteWithChildren =
+  AuthenticatedPainelShopIdRouteRoute._addFileChildren(
+    AuthenticatedPainelShopIdRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
+  AuthenticatedPainelShopIdRouteRoute: typeof AuthenticatedPainelShopIdRouteRouteWithChildren
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
+  AuthenticatedPainelShopIdRouteRoute:
+    AuthenticatedPainelShopIdRouteRouteWithChildren,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -349,6 +448,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  SlugRoute: SlugRoute,
   AuthRoute: AuthRoute,
   DefinirSenhaRoute: DefinirSenhaRoute,
   ResetPasswordRoute: ResetPasswordRoute,

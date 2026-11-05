@@ -29,6 +29,13 @@
       "when": 1793906634793,
       "tag": "0003_barbershop_logos_read_fix",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793908830801,
+      "tag": "0004_public_site_personalization",
+      "breakpoints": true
     }
   ]
 }

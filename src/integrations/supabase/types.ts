@@ -138,6 +138,9 @@ export type Database = {
           logo_url: string | null
           primary_color: string
           secondary_color: string
+          site_content: Json
+          site_draft: Json | null
+          site_published_at: string | null
           slot_minutes: number
           timezone: string
           updated_at: string
@@ -148,6 +151,9 @@ export type Database = {
           logo_url?: string | null
           primary_color?: string
           secondary_color?: string
+          site_content?: Json
+          site_draft?: Json | null
+          site_published_at?: string | null
           slot_minutes?: number
           timezone?: string
           updated_at?: string
@@ -158,6 +164,9 @@ export type Database = {
           logo_url?: string | null
           primary_color?: string
           secondary_color?: string
+          site_content?: Json
+          site_draft?: Json | null
+          site_published_at?: string | null
           slot_minutes?: number
           timezone?: string
           updated_at?: string
@@ -643,11 +652,14 @@ export type Database = {
       }
       is_member: { Args: { _shop: string; _uid: string }; Returns: boolean }
       is_platform_admin: { Args: { _uid: string }; Returns: boolean }
+      is_reserved_slug: { Args: { _slug: string }; Returns: boolean }
       my_membership_id: { Args: { _shop: string }; Returns: string }
       platform_has_admin: { Args: never; Returns: boolean }
       public_barbershop: { Args: { _slug: string }; Returns: Json }
+      publish_site: { Args: { _shop: string }; Returns: string }
       shares_shop: { Args: { _a: string; _b: string }; Returns: boolean }
       shop_folder_is_active: { Args: { _folder: string }; Returns: boolean }
+      site_image_paths: { Args: { _c: Json }; Returns: string[] }
     }
     Enums: {
       appointment_status:
