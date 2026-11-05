@@ -19,6 +19,8 @@ import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated
 import { Route as ConviteTokenRouteImport } from './routes/convite.$token'
 import { Route as AuthenticatedAdminBarbeariasIndexRouteImport } from './routes/_authenticated/admin/barbearias/index'
 import { Route as AuthenticatedAdminBarbeariasNovaRouteImport } from './routes/_authenticated/admin/barbearias/nova'
+import { Route as AuthenticatedAdminBarbeariasIdIndexRouteImport } from './routes/_authenticated/admin/barbearias/$id/index'
+import { Route as AuthenticatedAdminBarbeariasIdEditarRouteImport } from './routes/_authenticated/admin/barbearias/$id/editar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -71,6 +73,18 @@ const AuthenticatedAdminBarbeariasNovaRoute =
     path: '/barbearias/nova',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminBarbeariasIdIndexRoute =
+  AuthenticatedAdminBarbeariasIdIndexRouteImport.update({
+    id: '/barbearias/$id/',
+    path: '/barbearias/$id/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminBarbeariasIdEditarRoute =
+  AuthenticatedAdminBarbeariasIdEditarRouteImport.update({
+    id: '/barbearias/$id/editar',
+    path: '/barbearias/$id/editar',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +96,8 @@ export interface FileRoutesByFullPath {
   '/convite/$token': typeof ConviteTokenRoute
   '/admin/barbearias/nova': typeof AuthenticatedAdminBarbeariasNovaRoute
   '/admin/barbearias/': typeof AuthenticatedAdminBarbeariasIndexRoute
+  '/admin/barbearias/$id/editar': typeof AuthenticatedAdminBarbeariasIdEditarRoute
+  '/admin/barbearias/$id/': typeof AuthenticatedAdminBarbeariasIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -93,6 +109,8 @@ export interface FileRoutesByTo {
   '/convite/$token': typeof ConviteTokenRoute
   '/admin/barbearias/nova': typeof AuthenticatedAdminBarbeariasNovaRoute
   '/admin/barbearias': typeof AuthenticatedAdminBarbeariasIndexRoute
+  '/admin/barbearias/$id/editar': typeof AuthenticatedAdminBarbeariasIdEditarRoute
+  '/admin/barbearias/$id': typeof AuthenticatedAdminBarbeariasIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -106,6 +124,8 @@ export interface FileRoutesById {
   '/convite/$token': typeof ConviteTokenRoute
   '/_authenticated/admin/barbearias/nova': typeof AuthenticatedAdminBarbeariasNovaRoute
   '/_authenticated/admin/barbearias/': typeof AuthenticatedAdminBarbeariasIndexRoute
+  '/_authenticated/admin/barbearias/$id/editar': typeof AuthenticatedAdminBarbeariasIdEditarRoute
+  '/_authenticated/admin/barbearias/$id/': typeof AuthenticatedAdminBarbeariasIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -119,6 +139,8 @@ export interface FileRouteTypes {
     | '/convite/$token'
     | '/admin/barbearias/nova'
     | '/admin/barbearias/'
+    | '/admin/barbearias/$id/editar'
+    | '/admin/barbearias/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -130,6 +152,8 @@ export interface FileRouteTypes {
     | '/convite/$token'
     | '/admin/barbearias/nova'
     | '/admin/barbearias'
+    | '/admin/barbearias/$id/editar'
+    | '/admin/barbearias/$id'
   id:
     | '__root__'
     | '/'
@@ -142,6 +166,8 @@ export interface FileRouteTypes {
     | '/convite/$token'
     | '/_authenticated/admin/barbearias/nova'
     | '/_authenticated/admin/barbearias/'
+    | '/_authenticated/admin/barbearias/$id/editar'
+    | '/_authenticated/admin/barbearias/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -224,12 +250,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBarbeariasNovaRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/barbearias/$id/': {
+      id: '/_authenticated/admin/barbearias/$id/'
+      path: '/barbearias/$id'
+      fullPath: '/admin/barbearias/$id/'
+      preLoaderRoute: typeof AuthenticatedAdminBarbeariasIdIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/barbearias/$id/editar': {
+      id: '/_authenticated/admin/barbearias/$id/editar'
+      path: '/barbearias/$id/editar'
+      fullPath: '/admin/barbearias/$id/editar'
+      preLoaderRoute: typeof AuthenticatedAdminBarbeariasIdEditarRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
   }
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminBarbeariasNovaRoute: typeof AuthenticatedAdminBarbeariasNovaRoute
   AuthenticatedAdminBarbeariasIndexRoute: typeof AuthenticatedAdminBarbeariasIndexRoute
+  AuthenticatedAdminBarbeariasIdEditarRoute: typeof AuthenticatedAdminBarbeariasIdEditarRoute
+  AuthenticatedAdminBarbeariasIdIndexRoute: typeof AuthenticatedAdminBarbeariasIdIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
@@ -238,6 +280,10 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
       AuthenticatedAdminBarbeariasNovaRoute,
     AuthenticatedAdminBarbeariasIndexRoute:
       AuthenticatedAdminBarbeariasIndexRoute,
+    AuthenticatedAdminBarbeariasIdEditarRoute:
+      AuthenticatedAdminBarbeariasIdEditarRoute,
+    AuthenticatedAdminBarbeariasIdIndexRoute:
+      AuthenticatedAdminBarbeariasIdIndexRoute,
   }
 
 const AuthenticatedAdminRouteRouteWithChildren =

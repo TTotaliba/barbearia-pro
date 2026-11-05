@@ -1,18 +1,22 @@
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { LayoutDashboard, LogOut, UserRound } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { LayoutDashboard, LogOut, Store, UserRound } from "lucide-react";
+import { accessQuery } from "@/lib/access";
 import { supabase } from "@/integrations/supabase/client";
 import { Brand } from "./brand";
 
-const nav = [
+const baseNav = [
   { to: "/dashboard", label: "Início", icon: LayoutDashboard },
   { to: "/perfil", label: "Meu perfil", icon: UserRound },
 ] as const;
+const adminNav = [{ to: "/admin/barbearias", label: "Barbearias", icon: Store }] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { data: access } = useQuery(accessQuery());
+  const nav = access?.isPlatformAdmin ? [baseNav[0], ...adminNav, baseNav[1]] : baseNav;
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -45,6 +49,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="flex items-center justify-between border-b border-border px-5 py-3 md:hidden">
           <Brand className="text-lg" />
           <div className="flex gap-3 text-sm">
+            {access?.isPlatformAdmin && <Link to="/admin/barbearias">Barbearias</Link>}
             <Link to="/perfil">Perfil</Link>
             <button onClick={signOut}>Sair</button>
           </div>
