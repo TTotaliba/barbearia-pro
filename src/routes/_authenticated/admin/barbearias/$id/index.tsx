@@ -56,14 +56,14 @@ function ShopDetail() {
               <StatusBadge status={shop.status} />
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              /b/{shop.slug} · cadastrada em {formatDate(shop.created_at)}
+              /{shop.slug} · cadastrada em {formatDate(shop.created_at)}
             </p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
           {shop.status === "active" && (
             <Button variant="outline" asChild>
-              <a href={`/b/${shop.slug}`} target="_blank" rel="noreferrer">
+              <a href={`/${shop.slug}`} target="_blank" rel="noreferrer">
                 <ExternalLink className="h-4 w-4" /> Site público
               </a>
             </Button>

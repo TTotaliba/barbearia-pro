@@ -38,18 +38,26 @@ export function whatsappLink(digits: string): string {
   return `https://wa.me/${full}`;
 }
 
-const optionalPhone = z
+export const optionalPhone = z
   .string()
   .trim()
   .transform(digitsOnly)
   .refine((v) => v === "" || (v.length >= 10 && v.length <= 13), "Informe DDD + número (10 a 13 dígitos)");
+
+/** Slugs are top-level public URLs (/<slug>), so app paths are blocked (mirrored by a DB constraint). */
+export const RESERVED_SLUGS = [
+  "admin", "api", "app", "assets", "auth", "b", "barberpro", "cadastro", "convite", "dashboard",
+  "definir-senha", "entrar", "favicon", "login", "painel", "perfil", "reset-password", "robots",
+  "sitemap", "static", "www",
+];
 
 export const slugSchema = z
   .string()
   .trim()
   .min(3, "Mínimo de 3 caracteres")
   .max(50, "Máximo de 50 caracteres")
-  .regex(SLUG_RE, "Use apenas letras minúsculas, números e hífens (ex.: barbearia-centro)");
+  .regex(SLUG_RE, "Use apenas letras minúsculas, números e hífens (ex.: barbearia-centro)")
+  .refine((v) => !RESERVED_SLUGS.includes(v), "Este identificador é reservado pelo sistema. Escolha outro.");
 
 export const shopStatusSchema = z.enum(["active", "suspended"]);
 
