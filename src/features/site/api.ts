@@ -24,9 +24,9 @@ export interface SiteEditorData {
 }
 
 export const siteEditorQuery = (shopId: string) =>
-  queryOptions({
-    queryKey: ["site-editor", shopId],
-    queryFn: async (): Promise<SiteEditorData> => {
+  queryOptions({ queryKey: ["site-editor", shopId], queryFn: () => fetchSiteEditor(shopId) });
+
+async function fetchSiteEditor(shopId: string): Promise<SiteEditorData> {
       const [shop, settings, services, hours] = await Promise.all([
         supabase.from("barbershops").select("id, name, slug, status, address, phone, whatsapp, email").eq("id", shopId).single(),
         supabase.from("barbershop_settings").select("*").eq("barbershop_id", shopId).single(),
@@ -59,8 +59,7 @@ export const siteEditorQuery = (shopId: string) =>
         services: services.data,
         hours: hours.data,
       };
-    },
-  });
+}
 
 async function signPaths(paths: string[]): Promise<Record<string, string>> {
   const urls: Record<string, string> = {};
@@ -77,7 +76,7 @@ export const sitePreviewQuery = (shopId: string) =>
     queryKey: ["site-preview", shopId],
     staleTime: 0,
     queryFn: async (): Promise<{ site: SiteData; hasDraft: boolean }> => {
-      const e = await siteEditorQuery(shopId).queryFn!({} as never);
+      const e = await fetchSiteEditor(shopId);
       const d = draftFrom(e.identity, e.publishedRaw, e.draftRaw);
       const urls = await signPaths(collectImagePaths(d, d.logo_url));
       const site = buildSiteData(
