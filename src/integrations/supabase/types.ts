@@ -669,6 +669,7 @@ export type Database = {
         | "completed"
         | "cancelled"
         | "no_show"
+        | "cancel_requested"
       payment_method: "cash" | "pix" | "credit_card" | "debit_card" | "other"
       shop_role: "owner" | "barber"
       shop_status: "active" | "suspended"
@@ -805,6 +806,7 @@ export const Constants = {
         "completed",
         "cancelled",
         "no_show",
+        "cancel_requested",
       ],
       payment_method: ["cash", "pix", "credit_card", "debit_card", "other"],
       shop_role: ["owner", "barber"],

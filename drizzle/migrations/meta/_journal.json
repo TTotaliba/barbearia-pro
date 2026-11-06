@@ -43,6 +43,13 @@
       "when": 1793909678652,
       "tag": "0005_fix_shop_storage_owner_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793981602777,
+      "tag": "0006_booking_status_values",
+      "breakpoints": true
     }
   ]
 }
