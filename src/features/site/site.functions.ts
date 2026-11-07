@@ -19,6 +19,7 @@ interface PublicShopRow {
   site: unknown;
   hours: SiteHours[];
   services: SiteService[];
+  online_booking: boolean;
 }
 
 /** Public, read-only: published site of an active barbershop (never the owner's draft). */

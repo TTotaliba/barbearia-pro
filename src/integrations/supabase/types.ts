@@ -676,7 +676,7 @@ export type Database = {
           barbershop_id: string
           created_at: string
           description: string | null
-          duration_min: number
+          duration_min: number | null
           id: string
           name: string
           price_cents: number
@@ -687,7 +687,7 @@ export type Database = {
           barbershop_id: string
           created_at?: string
           description?: string | null
-          duration_min: number
+          duration_min?: number | null
           id?: string
           name: string
           price_cents: number
@@ -698,7 +698,7 @@ export type Database = {
           barbershop_id?: string
           created_at?: string
           description?: string | null
-          duration_min?: number
+          duration_min?: number | null
           id?: string
           name?: string
           price_cents?: number

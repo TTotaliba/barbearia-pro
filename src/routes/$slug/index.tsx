@@ -3,7 +3,7 @@ import { getPublicSite } from "@/features/site/site.functions";
 import { SiteTemplate } from "@/features/site/components/site-template";
 
 // One template for every shop: /<slug> loads that shop's published content.
-export const Route = createFileRoute("/$slug")({
+export const Route = createFileRoute("/$slug/")({
   loader: async ({ params }) => {
     const site = await getPublicSite({ data: { slug: params.slug } });
     if (!site) throw notFound();

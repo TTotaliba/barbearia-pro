@@ -67,7 +67,8 @@ export function ServicesManager({ shopId, services }: { shopId: string; services
               <div className="min-w-0 flex-1">
                 <p className={s.active ? "font-semibold" : "font-semibold text-muted-foreground line-through"}>{s.name}</p>
                 <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  {brl(s.price_cents)} · <Clock className="h-3.5 w-3.5" /> {s.duration_min} min
+                  {brl(s.price_cents)}
+                  {s.duration_min ? <> · <Clock className="h-3.5 w-3.5" /> {s.duration_min} min</> : null}
                   {s.description ? ` · ${s.description}` : ""}
                 </p>
               </div>
@@ -112,8 +113,8 @@ function ServiceDialog({ shopId, service, onClose, onSaved }: { shopId: string; 
   const form = useForm<ServiceInput>({
     resolver: zodResolver(serviceSchema),
     defaultValues: service
-      ? { name: service.name, description: service.description ?? "", price: centsToInput(service.price_cents), duration_min: service.duration_min, active: service.active }
-      : { name: "", description: "", price: "", duration_min: 30, active: true },
+      ? { name: service.name, description: service.description ?? "", price: centsToInput(service.price_cents), duration_min: service.duration_min ? String(service.duration_min) : "", active: service.active }
+      : { name: "", description: "", price: "", duration_min: "", active: true },
   });
   const errors = form.formState.errors;
   const save = useMutation({
@@ -122,7 +123,7 @@ function ServiceDialog({ shopId, service, onClose, onSaved }: { shopId: string; 
         name: v.name.trim(),
         description: (v.description ?? "").trim(),
         price_cents: parsePriceToCents(v.price)!,
-        duration_min: Number(v.duration_min),
+        duration_min: v.duration_min ? Number(v.duration_min) : null,
         active: v.active,
       };
       if (service) await updateService(service.id, values);
@@ -160,8 +161,8 @@ function ServiceDialog({ shopId, service, onClose, onSaved }: { shopId: string; 
               {errors.price && <p className="text-xs text-destructive">{errors.price.message}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="svc-duration">Duração (min)</Label>
-              <Input id="svc-duration" type="number" min={5} step={5} {...form.register("duration_min")} />
+              <Label htmlFor="svc-duration">Duração aprox. (opcional)</Label>
+              <Input id="svc-duration" inputMode="numeric" placeholder="Ex.: 30 min" {...form.register("duration_min")} />
               {errors.duration_min && <p className="text-xs text-destructive">{errors.duration_min.message}</p>}
             </div>
           </div>

@@ -158,7 +158,11 @@ export const serviceSchema = z.object({
   name: text(80).min(2, "Informe o nome do serviço"),
   description: text(240),
   price: z.string().refine((v) => parsePriceToCents(v) !== null, "Informe um valor válido (ex.: 45,00)"),
-  duration_min: z.coerce.number().int().min(5, "Mínimo de 5 minutos").max(480, "Máximo de 8 horas"),
+  // Optional and informational only: booking slots never depend on service duration.
+  duration_min: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || (/^\d+$/.test(v) && Number(v) >= 5 && Number(v) <= 480), "Entre 5 e 480 minutos, ou deixe em branco"),
   active: z.boolean(),
 });
 export type ServiceInput = z.input<typeof serviceSchema>;

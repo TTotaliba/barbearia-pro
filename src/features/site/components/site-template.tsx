@@ -290,7 +290,7 @@ export function SiteTemplate({ site }: { site: SiteData }) {
                   </div>
                   <div className="mt-2 flex items-start justify-between gap-6 text-sm text-site-cream/60">
                     <p>{s.description}</p>
-                    <span className="flex shrink-0 items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {s.duration_min} min</span>
+                    {s.duration_min ? <span className="flex shrink-0 items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {s.duration_min} min</span> : null}
                   </div>
                 </Reveal>
               ))}

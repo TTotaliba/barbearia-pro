@@ -10,11 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DefinirSenhaRouteImport } from './routes/definir-senha'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SlugIndexRouteImport } from './routes/$slug/index'
+import { Route as SlugAgendarRouteImport } from './routes/$slug/agendar'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
@@ -31,11 +32,6 @@ import { Route as AuthenticatedAdminBarbeariasIdEditarRouteImport } from './rout
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SlugRoute = SlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -55,6 +51,16 @@ const DefinirSenhaRoute = DefinirSenhaRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugIndexRoute = SlugIndexRouteImport.update({
+  id: '/$slug/',
+  path: '/$slug/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugAgendarRoute = SlugAgendarRouteImport.update({
+  id: '/$slug/agendar',
+  path: '/$slug/agendar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
@@ -127,15 +133,16 @@ const AuthenticatedAdminBarbeariasIdEditarRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/$slug': typeof SlugRoute
   '/auth': typeof AuthRoute
   '/definir-senha': typeof DefinirSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/$slug/agendar': typeof SlugAgendarRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/b/$slug': typeof BSlugRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/$slug/': typeof SlugIndexRoute
   '/painel/$shopId': typeof AuthenticatedPainelShopIdRouteRouteWithChildren
   '/admin/barbearias/nova': typeof AuthenticatedAdminBarbeariasNovaRoute
   '/painel/$shopId/previa': typeof AuthenticatedPainelShopIdPreviaRoute
@@ -146,15 +153,16 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$slug': typeof SlugRoute
   '/auth': typeof AuthRoute
   '/definir-senha': typeof DefinirSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/$slug/agendar': typeof SlugAgendarRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/b/$slug': typeof BSlugRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/$slug': typeof SlugIndexRoute
   '/painel/$shopId': typeof AuthenticatedPainelShopIdRouteRouteWithChildren
   '/admin/barbearias/nova': typeof AuthenticatedAdminBarbeariasNovaRoute
   '/painel/$shopId/previa': typeof AuthenticatedPainelShopIdPreviaRoute
@@ -167,15 +175,16 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/$slug': typeof SlugRoute
   '/auth': typeof AuthRoute
   '/definir-senha': typeof DefinirSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/$slug/agendar': typeof SlugAgendarRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/b/$slug': typeof BSlugRoute
   '/convite/$token': typeof ConviteTokenRoute
+  '/$slug/': typeof SlugIndexRoute
   '/_authenticated/painel/$shopId': typeof AuthenticatedPainelShopIdRouteRouteWithChildren
   '/_authenticated/admin/barbearias/nova': typeof AuthenticatedAdminBarbeariasNovaRoute
   '/_authenticated/painel/$shopId/previa': typeof AuthenticatedPainelShopIdPreviaRoute
@@ -188,15 +197,16 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/$slug'
     | '/auth'
     | '/definir-senha'
     | '/reset-password'
     | '/admin'
+    | '/$slug/agendar'
     | '/dashboard'
     | '/perfil'
     | '/b/$slug'
     | '/convite/$token'
+    | '/$slug/'
     | '/painel/$shopId'
     | '/admin/barbearias/nova'
     | '/painel/$shopId/previa'
@@ -207,15 +217,16 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/$slug'
     | '/auth'
     | '/definir-senha'
     | '/reset-password'
     | '/admin'
+    | '/$slug/agendar'
     | '/dashboard'
     | '/perfil'
     | '/b/$slug'
     | '/convite/$token'
+    | '/$slug'
     | '/painel/$shopId'
     | '/admin/barbearias/nova'
     | '/painel/$shopId/previa'
@@ -227,15 +238,16 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
-    | '/$slug'
     | '/auth'
     | '/definir-senha'
     | '/reset-password'
     | '/_authenticated/admin'
+    | '/$slug/agendar'
     | '/_authenticated/dashboard'
     | '/_authenticated/perfil'
     | '/b/$slug'
     | '/convite/$token'
+    | '/$slug/'
     | '/_authenticated/painel/$shopId'
     | '/_authenticated/admin/barbearias/nova'
     | '/_authenticated/painel/$shopId/previa'
@@ -248,12 +260,13 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  SlugRoute: typeof SlugRoute
   AuthRoute: typeof AuthRoute
   DefinirSenhaRoute: typeof DefinirSenhaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SlugAgendarRoute: typeof SlugAgendarRoute
   BSlugRoute: typeof BSlugRoute
   ConviteTokenRoute: typeof ConviteTokenRoute
+  SlugIndexRoute: typeof SlugIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -263,13 +276,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/$slug': {
-      id: '/$slug'
-      path: '/$slug'
-      fullPath: '/$slug'
-      preLoaderRoute: typeof SlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -298,6 +304,20 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug/': {
+      id: '/$slug/'
+      path: '/$slug'
+      fullPath: '/$slug/'
+      preLoaderRoute: typeof SlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug/agendar': {
+      id: '/$slug/agendar'
+      path: '/$slug/agendar'
+      fullPath: '/$slug/agendar'
+      preLoaderRoute: typeof SlugAgendarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -448,12 +468,13 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  SlugRoute: SlugRoute,
   AuthRoute: AuthRoute,
   DefinirSenhaRoute: DefinirSenhaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SlugAgendarRoute: SlugAgendarRoute,
   BSlugRoute: BSlugRoute,
   ConviteTokenRoute: ConviteTokenRoute,
+  SlugIndexRoute: SlugIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
