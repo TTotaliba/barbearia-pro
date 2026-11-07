@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 import { getBookingAction } from "../model";
 
 /**
- * Single entry point for "Agendar horário". Today it opens a real channel of the shop
- * (WhatsApp/phone/contact); the online booking flow will plug in here in the next stage.
+ * Single entry point for "Agendar horário": opens the online booking flow when available,
+ * otherwise a real channel of the shop (WhatsApp/phone/contact).
  */
 export function BookingButton({
   shop,
@@ -12,7 +12,7 @@ export function BookingButton({
   className,
   label = "Agendar horário",
 }: {
-  shop: { name: string; whatsapp: string | null; phone: string | null };
+  shop: { name: string; whatsapp: string | null; phone: string | null; slug?: string; onlineBooking?: boolean };
   variant?: "solid" | "outline" | "compact";
   className?: string;
   label?: string;

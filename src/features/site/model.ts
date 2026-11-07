@@ -2,7 +2,7 @@ import { whatsappLink } from "@/features/barbershops/schemas";
 import type { SiteContent, ShopIdentity } from "./schemas";
 
 export interface SiteHours { weekday: number; opens_at: string | null; closes_at: string | null; closed: boolean }
-export interface SiteService { name: string; description: string | null; price_cents: number; duration_min: number }
+export interface SiteService { name: string; description: string | null; price_cents: number; duration_min: number | null }
 
 /** Render-ready data for the shared site template (same shape for public site and owner preview). */
 export interface SiteData {
@@ -27,6 +27,8 @@ export interface SiteData {
   social: { network: "instagram" | "facebook" | "tiktok" | "youtube"; url: string }[];
   hours: SiteHours[];
   services: SiteService[];
+  /** True when at least one professional takes online bookings (then "Agendar" opens the booking flow). */
+  onlineBooking: boolean;
 }
 
 export const DEFAULT_TAGLINE = "Tradição, estilo e precisão em cada corte.";
@@ -63,15 +65,23 @@ export function readableForeground(hex: string): "dark" | "light" {
 }
 
 export type BookingAction =
+  | { kind: "online"; href: string }
   | { kind: "whatsapp"; href: string }
   | { kind: "phone"; href: string }
   | { kind: "contact"; href: "#contato" };
 
 /**
- * Where "Agendar horário" leads until online booking exists: a real channel of the shop
- * (WhatsApp with a ready message, then phone), never a simulated reservation.
+ * Where "Agendar horário" leads: the online booking flow when the shop has a bookable
+ * professional; otherwise a real channel of the shop (WhatsApp with a ready message, then phone).
  */
-export function getBookingAction(shop: { name: string; whatsapp: string | null; phone: string | null }): BookingAction {
+export function getBookingAction(shop: {
+  name: string;
+  whatsapp: string | null;
+  phone: string | null;
+  slug?: string;
+  onlineBooking?: boolean;
+}): BookingAction {
+  if (shop.onlineBooking && shop.slug) return { kind: "online", href: `/${shop.slug}/agendar` };
   if (shop.whatsapp) {
     const msg = encodeURIComponent(`Olá! Gostaria de agendar um horário na ${shop.name}.`);
     return { kind: "whatsapp", href: `${whatsappLink(shop.whatsapp)}?text=${msg}` };
@@ -84,7 +94,7 @@ export function getBookingAction(shop: { name: string; whatsapp: string | null; 
 }
 
 export function buildSiteData(
-  raw: ShopIdentity & { slug: string; timezone: string | null; hours: SiteHours[]; services: SiteService[] },
+  raw: ShopIdentity & { slug: string; timezone: string | null; hours: SiteHours[]; services: SiteService[]; online_booking?: boolean },
   content: SiteContent,
   urls: Record<string, string>,
 ): SiteData {
@@ -117,6 +127,7 @@ export function buildSiteData(
     social,
     hours: raw.hours,
     services: raw.services,
+    onlineBooking: !!raw.online_booking,
   };
 }
 
