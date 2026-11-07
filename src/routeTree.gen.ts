@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DefinirSenhaRouteImport } from './routes/definir-senha'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SlugIndexRouteImport } from './routes/$slug/index'
+import { Route as SlugAgendarRouteImport } from './routes/$slug/agendar'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
@@ -55,6 +56,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SlugIndexRoute = SlugIndexRouteImport.update({
   id: '/$slug/',
   path: '/$slug/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugAgendarRoute = SlugAgendarRouteImport.update({
+  id: '/$slug/agendar',
+  path: '/$slug/agendar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/definir-senha': typeof DefinirSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/$slug/agendar': typeof SlugAgendarRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/b/$slug': typeof BSlugRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/definir-senha': typeof DefinirSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/$slug/agendar': typeof SlugAgendarRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/b/$slug': typeof BSlugRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/definir-senha': typeof DefinirSenhaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/$slug/agendar': typeof SlugAgendarRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/b/$slug': typeof BSlugRoute
@@ -192,6 +201,7 @@ export interface FileRouteTypes {
     | '/definir-senha'
     | '/reset-password'
     | '/admin'
+    | '/$slug/agendar'
     | '/dashboard'
     | '/perfil'
     | '/b/$slug'
@@ -211,6 +221,7 @@ export interface FileRouteTypes {
     | '/definir-senha'
     | '/reset-password'
     | '/admin'
+    | '/$slug/agendar'
     | '/dashboard'
     | '/perfil'
     | '/b/$slug'
@@ -231,6 +242,7 @@ export interface FileRouteTypes {
     | '/definir-senha'
     | '/reset-password'
     | '/_authenticated/admin'
+    | '/$slug/agendar'
     | '/_authenticated/dashboard'
     | '/_authenticated/perfil'
     | '/b/$slug'
@@ -251,6 +263,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   DefinirSenhaRoute: typeof DefinirSenhaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SlugAgendarRoute: typeof SlugAgendarRoute
   BSlugRoute: typeof BSlugRoute
   ConviteTokenRoute: typeof ConviteTokenRoute
   SlugIndexRoute: typeof SlugIndexRoute
@@ -298,6 +311,13 @@ declare module '@tanstack/react-router' {
       path: '/$slug'
       fullPath: '/$slug/'
       preLoaderRoute: typeof SlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug/agendar': {
+      id: '/$slug/agendar'
+      path: '/$slug/agendar'
+      fullPath: '/$slug/agendar'
+      preLoaderRoute: typeof SlugAgendarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -451,6 +471,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   DefinirSenhaRoute: DefinirSenhaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SlugAgendarRoute: SlugAgendarRoute,
   BSlugRoute: BSlugRoute,
   ConviteTokenRoute: ConviteTokenRoute,
   SlugIndexRoute: SlugIndexRoute,
