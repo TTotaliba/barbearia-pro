@@ -78,7 +78,10 @@ export const sitePreviewQuery = (shopId: string) =>
     queryFn: async (): Promise<{ site: SiteData; hasDraft: boolean }> => {
       const e = await fetchSiteEditor(shopId);
       const d = draftFrom(e.identity, e.publishedRaw, e.draftRaw);
-      const urls = await signPaths(collectImagePaths(d, d.logo_url));
+      const [urls, online] = await Promise.all([
+        signPaths(collectImagePaths(d, d.logo_url)),
+        supabase.rpc("shop_has_online_booking", { _shop: shopId }),
+      ]);
       const site = buildSiteData(
         {
           ...d,
@@ -90,6 +93,7 @@ export const sitePreviewQuery = (shopId: string) =>
           timezone: e.timezone,
           hours: e.hours.map((h) => ({ weekday: h.weekday, opens_at: h.opens_at, closes_at: h.closes_at, closed: h.closed })),
           services: e.services.filter((s) => s.active),
+          online_booking: !!online.data,
         },
         parseSiteContent(d),
         urls,
@@ -153,7 +157,7 @@ export interface ServiceValues {
   name: string;
   description: string;
   price_cents: number;
-  duration_min: number;
+  duration_min: number | null;
   active: boolean;
 }
 
