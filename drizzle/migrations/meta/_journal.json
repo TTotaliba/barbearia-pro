@@ -57,6 +57,13 @@
       "when": 1794020164026,
       "tag": "0007_online_booking",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794020464299,
+      "tag": "0008_service_duration_optional",
+      "breakpoints": true
     }
   ]
 }
