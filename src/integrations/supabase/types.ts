@@ -19,13 +19,18 @@ export type Database = {
           barber_id: string
           barbershop_id: string
           client_id: string
+          client_name: string | null
+          code: string | null
           created_at: string
           created_by: string | null
           ends_at: string
           id: string
           notes: string | null
           price_cents: number
+          public_token: string
           service_id: string
+          service_name: string | null
+          source: string
           starts_at: string
           status: Database["public"]["Enums"]["appointment_status"]
           updated_at: string
@@ -34,13 +39,18 @@ export type Database = {
           barber_id: string
           barbershop_id: string
           client_id: string
+          client_name?: string | null
+          code?: string | null
           created_at?: string
           created_by?: string | null
           ends_at: string
           id?: string
           notes?: string | null
           price_cents: number
+          public_token?: string
           service_id: string
+          service_name?: string | null
+          source?: string
           starts_at: string
           status?: Database["public"]["Enums"]["appointment_status"]
           updated_at?: string
@@ -49,13 +59,18 @@ export type Database = {
           barber_id?: string
           barbershop_id?: string
           client_id?: string
+          client_name?: string | null
+          code?: string | null
           created_at?: string
           created_by?: string | null
           ends_at?: string
           id?: string
           notes?: string | null
           price_cents?: number
+          public_token?: string
           service_id?: string
+          service_name?: string | null
+          source?: string
           starts_at?: string
           status?: Database["public"]["Enums"]["appointment_status"]
           updated_at?: string
@@ -87,6 +102,102 @@ export type Database = {
             columns: ["service_id"]
             isOneToOne: false
             referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      barber_availability: {
+        Row: {
+          barbershop_id: string
+          break_end: string | null
+          break_start: string | null
+          end_time: string
+          id: string
+          membership_id: string
+          start_time: string
+          weekday: number
+        }
+        Insert: {
+          barbershop_id: string
+          break_end?: string | null
+          break_start?: string | null
+          end_time: string
+          id?: string
+          membership_id: string
+          start_time: string
+          weekday: number
+        }
+        Update: {
+          barbershop_id?: string
+          break_end?: string | null
+          break_start?: string | null
+          end_time?: string
+          id?: string
+          membership_id?: string
+          start_time?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "barber_availability_barbershop_id_fkey"
+            columns: ["barbershop_id"]
+            isOneToOne: false
+            referencedRelation: "barbershops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "barber_availability_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      barber_date_overrides: {
+        Row: {
+          barbershop_id: string
+          created_at: string
+          date: string
+          end_time: string
+          id: string
+          membership_id: string
+          note: string | null
+          start_time: string
+        }
+        Insert: {
+          barbershop_id: string
+          created_at?: string
+          date: string
+          end_time: string
+          id?: string
+          membership_id: string
+          note?: string | null
+          start_time: string
+        }
+        Update: {
+          barbershop_id?: string
+          created_at?: string
+          date?: string
+          end_time?: string
+          id?: string
+          membership_id?: string
+          note?: string | null
+          start_time?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "barber_date_overrides_barbershop_id_fkey"
+            columns: ["barbershop_id"]
+            isOneToOne: false
+            referencedRelation: "barbershops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "barber_date_overrides_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
             referencedColumns: ["id"]
           },
         ]
@@ -127,6 +238,45 @@ export type Database = {
             columns: ["service_id"]
             isOneToOne: false
             referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      barber_settings: {
+        Row: {
+          accepts_bookings: boolean
+          barbershop_id: string
+          membership_id: string
+          slot_minutes: number
+          updated_at: string
+        }
+        Insert: {
+          accepts_bookings?: boolean
+          barbershop_id: string
+          membership_id: string
+          slot_minutes?: number
+          updated_at?: string
+        }
+        Update: {
+          accepts_bookings?: boolean
+          barbershop_id?: string
+          membership_id?: string
+          slot_minutes?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "barber_settings_barbershop_id_fkey"
+            columns: ["barbershop_id"]
+            isOneToOne: false
+            referencedRelation: "barbershops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "barber_settings_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: true
+            referencedRelation: "memberships"
             referencedColumns: ["id"]
           },
         ]
@@ -611,6 +761,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _appointment_public_json: { Args: { _id: string }; Returns: Json }
+      _can_manage_appointment: {
+        Args: { a: Database["public"]["Tables"]["appointments"]["Row"] }
+        Returns: boolean
+      }
+      _free_slots: {
+        Args: {
+          _from: string
+          _ignore?: string
+          _membership: string
+          _to: string
+        }
+        Returns: {
+          slot_end: string
+          slot_start: string
+        }[]
+      }
       accept_invitation: { Args: { _token: string }; Returns: string }
       admin_create_barbershop: {
         Args: {
@@ -643,6 +810,7 @@ export type Database = {
       }
       can_manage_shop_folder: { Args: { _folder: string }; Returns: boolean }
       claim_platform_admin: { Args: never; Returns: boolean }
+      gen_booking_code: { Args: never; Returns: string }
       has_shop_role: {
         Args: {
           _role: Database["public"]["Enums"]["shop_role"]
@@ -656,11 +824,69 @@ export type Database = {
       is_reserved_slug: { Args: { _slug: string }; Returns: boolean }
       my_membership_id: { Args: { _shop: string }; Returns: string }
       platform_has_admin: { Args: never; Returns: boolean }
+      public_appointment: { Args: { _token: string }; Returns: Json }
+      public_available_slots: {
+        Args: {
+          _from: string
+          _professional: string
+          _slug: string
+          _to: string
+        }
+        Returns: {
+          slot_start: string
+        }[]
+      }
       public_barbershop: { Args: { _slug: string }; Returns: Json }
+      public_book_appointment: {
+        Args: {
+          _name: string
+          _phone: string
+          _professional: string
+          _service: string
+          _slug: string
+          _starts_at: string
+        }
+        Returns: Json
+      }
+      public_booking_options: { Args: { _slug: string }; Returns: Json }
+      public_request_cancellation: { Args: { _token: string }; Returns: Json }
       publish_site: { Args: { _shop: string }; Returns: string }
+      service_find_user: { Args: { _email: string }; Returns: string }
       shares_shop: { Args: { _a: string; _b: string }; Returns: boolean }
       shop_folder_is_active: { Args: { _folder: string }; Returns: boolean }
+      shop_has_online_booking: { Args: { _shop: string }; Returns: boolean }
+      shop_professionals: {
+        Args: { _shop: string }
+        Returns: {
+          accepts_bookings: boolean
+          active: boolean
+          id: string
+          name: string
+          role: Database["public"]["Enums"]["shop_role"]
+          slot_minutes: number
+          user_id: string
+        }[]
+      }
+      shop_team: { Args: { _shop: string }; Returns: Json }
       site_image_paths: { Args: { _c: Json }; Returns: string[] }
+      staff_free_slots: {
+        Args: { _from: string; _professional: string; _to: string }
+        Returns: {
+          slot_end: string
+          slot_start: string
+        }[]
+      }
+      staff_reschedule_appointment: {
+        Args: { _id: string; _professional: string; _starts_at: string }
+        Returns: undefined
+      }
+      staff_set_appointment_status: {
+        Args: {
+          _id: string
+          _status: Database["public"]["Enums"]["appointment_status"]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       appointment_status:
