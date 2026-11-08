@@ -70,7 +70,7 @@ function ConfirmationPage() {
   const shop = { name: site.name, slug, logoUrl: site.logoUrl, primaryColor: site.primaryColor, secondaryColor: site.secondaryColor };
   const statusTone =
     appt.status === "confirmed" || appt.status === "completed"
-      ? "border-emerald-400/40 text-emerald-300"
+      ? "border-success/50 text-success"
       : appt.status === "scheduled"
         ? "border-[var(--shop-primary)]/60 text-[var(--shop-primary)]"
         : "border-site-cream/25 text-site-cream/70";

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import type { CSSProperties } from "react";
 import { ArrowLeft, Eye, Rocket } from "lucide-react";
@@ -8,6 +8,9 @@ import { publishSite, sitePreviewQuery } from "@/features/site/api";
 import { SiteTemplate } from "@/features/site/components/site-template";
 
 export const Route = createFileRoute("/_authenticated/painel/$shopId/previa")({
+  beforeLoad: ({ context, params }) => {
+    if (!context.isOwner) throw redirect({ to: "/painel/$shopId/agenda", params });
+  },
   staticData: { bare: true },
   head: () => ({ meta: [{ title: "Prévia do site — BarberPro" }, { name: "robots", content: "noindex" }] }),
   loader: ({ context, params }) => context.queryClient.fetchQuery(sitePreviewQuery(params.shopId)),
