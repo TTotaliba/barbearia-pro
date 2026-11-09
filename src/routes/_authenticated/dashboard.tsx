@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { ExternalLink, Hourglass, Palette, ShieldCheck, Store } from "lucide-react";
+import { CalendarDays, ExternalLink, Hourglass, Palette, ShieldCheck, Store, Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { accessQuery, ROLE_LABEL } from "@/lib/access";
@@ -69,8 +69,22 @@ function Dashboard() {
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">/{s.barbershop.slug}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {s.role === "owner" && s.barbershop.status === "active" && (
+                  {s.barbershop.status === "active" && (
                     <Button asChild size="sm">
+                      <Link to="/painel/$shopId/agenda" params={{ shopId: s.barbershop.id }}>
+                        <CalendarDays className="h-4 w-4" /> {s.role === "owner" ? "Agenda" : "Minha agenda"}
+                      </Link>
+                    </Button>
+                  )}
+                  {s.role === "owner" && s.barbershop.status === "active" && (
+                    <Button asChild size="sm" variant="outline">
+                      <Link to="/painel/$shopId/equipe" params={{ shopId: s.barbershop.id }}>
+                        <Users className="h-4 w-4" /> Equipe
+                      </Link>
+                    </Button>
+                  )}
+                  {s.role === "owner" && s.barbershop.status === "active" && (
+                    <Button asChild size="sm" variant="outline">
                       <Link to="/painel/$shopId/site" params={{ shopId: s.barbershop.id }}>
                         <Palette className="h-4 w-4" /> Personalizar site
                       </Link>
