@@ -61,10 +61,10 @@ export function zonedParts(value: Date | string, tz: string) {
   const d = typeof value === "string" ? new Date(value) : value;
   const p = Object.fromEntries(fmt(tz).formatToParts(d).map((x) => [x.type, x.value]));
   return {
-    dateKey: `${p.year}-${p.month}-${p.day}`,
-    time: `${p.hour}:${p.minute}`,
-    weekday: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday ?? ""),
-    seconds: Number(p.second ?? 0),
+    dateKey: `${p["year"]}-${p["month"]}-${p["day"]}`,
+    time: `${p["hour"]}:${p["minute"]}`,
+    weekday: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p["weekday"] ?? ""),
+    seconds: Number(p["second"] ?? 0),
   };
 }
 
@@ -77,7 +77,7 @@ export function zonedTimeToUtc(dateKey: string, time: string, tz: string): Date 
     const p = zonedParts(new Date(ms), tz);
     const [py, pm, pd] = p.dateKey.split("-").map(Number) as [number, number, number];
     const [ph, pmin] = p.time.split(":").map(Number) as [number, number];
-    return Date.UTC(py, pm - 1, pd, ph, pmin, p.seconds) - ms;
+    return Date.UTC(py, pm - 1, pd, ph, pmin, p["second"]s) - ms;
   };
   let ts = guess - offsetAt(guess);
   ts = guess - offsetAt(ts);

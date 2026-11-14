@@ -26,20 +26,20 @@ const VIEWS: { id: View; label: string }[] = [
 ];
 
 interface AgendaSearch {
-  view?: View;
-  date?: string;
-  pro?: string;
-  status?: AppointmentStatus;
-  lista?: "proximos" | "historico";
+  view?: View | undefined;
+  date?: string | undefined;
+  pro?: string | undefined;
+  status?: AppointmentStatus | undefined;
+  lista?: "proximos" | "historico" | undefined;
 }
 
 export const Route = createFileRoute("/_authenticated/painel/$shopId/agenda")({
   validateSearch: (s: Record<string, unknown>): AgendaSearch => ({
-    view: VIEWS.some((v) => v.id === s.view) ? (s.view as View) : undefined,
-    date: typeof s.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : undefined,
-    pro: typeof s.pro === "string" ? s.pro : undefined,
-    status: STATUS_ORDER.includes(s.status as AppointmentStatus) ? (s.status as AppointmentStatus) : undefined,
-    lista: s.lista === "historico" ? "historico" : s.lista === "proximos" ? "proximos" : undefined,
+    view: VIEWS.some((v) => v.id === s["view"]) ? (s["view"] as View) : undefined,
+    date: typeof s["date"] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s["date"]) ? s["date"] : undefined,
+    pro: typeof s["pro"] === "string" ? s["pro"] : undefined,
+    status: STATUS_ORDER.includes(s["status"] as AppointmentStatus) ? (s["status"] as AppointmentStatus) : undefined,
+    lista: s["lista"] === "historico" ? "historico" : s["lista"] === "proximos" ? "proximos" : undefined,
   }),
   head: () => ({ meta: [{ title: "Agenda — BarberPro" }, { name: "robots", content: "noindex" }] }),
   loader: ({ context, params }) => context.queryClient.ensureQueryData(shopAgendaContextQuery(params.shopId)),

@@ -8,8 +8,8 @@ import { shopAgendaContextQuery } from "@/features/booking/api";
 import { AvailabilityEditor } from "@/features/booking/components/availability-editor";
 
 export const Route = createFileRoute("/_authenticated/painel/$shopId/horarios")({
-  validateSearch: (s: Record<string, unknown>): { profissional?: string } => ({
-    profissional: typeof s.profissional === "string" ? s.profissional : undefined,
+  validateSearch: (s: Record<string, unknown>): { profissional?: string | undefined } => ({
+    profissional: typeof s["profissional"] === "string" ? s["profissional"] : undefined,
   }),
   head: () => ({ meta: [{ title: "Horários de atendimento — BarberPro" }, { name: "robots", content: "noindex" }] }),
   loader: ({ context, params }) => context.queryClient.ensureQueryData(shopAgendaContextQuery(params.shopId)),
