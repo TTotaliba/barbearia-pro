@@ -59,7 +59,7 @@ function ConfirmationPage() {
   const cancel = useMutation({
     mutationFn: () => requestCancellation({ data: { token: appt.token } }),
     onSuccess: (res) => {
-      if (!res.ok) return toast.error(res.error);
+      if (!res.ok) { toast.error(res.error); return; }
       setAppt(res.appointment);
       setConfirmCancel(false);
       toast.success("Solicitação registrada. Agora envie a mensagem para a barbearia.");
