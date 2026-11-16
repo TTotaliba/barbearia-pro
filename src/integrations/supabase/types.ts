@@ -501,6 +501,114 @@ export type Database = {
           },
         ]
       }
+      financial_categories: {
+        Row: {
+          active: boolean
+          barbershop_id: string
+          created_at: string
+          id: string
+          name: string
+          type: Database["public"]["Enums"]["finance_entry_type"]
+        }
+        Insert: {
+          active?: boolean
+          barbershop_id: string
+          created_at?: string
+          id?: string
+          name: string
+          type: Database["public"]["Enums"]["finance_entry_type"]
+        }
+        Update: {
+          active?: boolean
+          barbershop_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          type?: Database["public"]["Enums"]["finance_entry_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financial_categories_barbershop_id_fkey"
+            columns: ["barbershop_id"]
+            isOneToOne: false
+            referencedRelation: "barbershops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      financial_entries: {
+        Row: {
+          amount: number
+          appointment_id: string | null
+          barbershop_id: string
+          category_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string
+          entry_date: string
+          id: string
+          notes: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"] | null
+          status: Database["public"]["Enums"]["finance_entry_status"]
+          type: Database["public"]["Enums"]["finance_entry_type"]
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          appointment_id?: string | null
+          barbershop_id: string
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description: string
+          entry_date?: string
+          id?: string
+          notes?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          status?: Database["public"]["Enums"]["finance_entry_status"]
+          type: Database["public"]["Enums"]["finance_entry_type"]
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          appointment_id?: string | null
+          barbershop_id?: string
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          entry_date?: string
+          id?: string
+          notes?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          status?: Database["public"]["Enums"]["finance_entry_status"]
+          type?: Database["public"]["Enums"]["finance_entry_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financial_entries_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financial_entries_barbershop_id_fkey"
+            columns: ["barbershop_id"]
+            isOneToOne: false
+            referencedRelation: "barbershops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financial_entries_category_id_barbershop_id_fkey"
+            columns: ["category_id", "barbershop_id"]
+            isOneToOne: false
+            referencedRelation: "financial_categories"
+            referencedColumns: ["id", "barbershop_id"]
+          },
+        ]
+      }
       invitations: {
         Row: {
           accepted_at: string | null
@@ -549,6 +657,7 @@ export type Database = {
         Row: {
           active: boolean
           barbershop_id: string
+          can_manage_finance: boolean
           commission_rate: number
           created_at: string
           id: string
@@ -559,6 +668,7 @@ export type Database = {
         Insert: {
           active?: boolean
           barbershop_id: string
+          can_manage_finance?: boolean
           commission_rate?: number
           created_at?: string
           id?: string
@@ -569,6 +679,7 @@ export type Database = {
         Update: {
           active?: boolean
           barbershop_id?: string
+          can_manage_finance?: boolean
           commission_rate?: number
           created_at?: string
           id?: string
@@ -808,6 +919,7 @@ export type Database = {
           status: Database["public"]["Enums"]["shop_status"]
         }[]
       }
+      can_manage_finance: { Args: { _shop: string }; Returns: boolean }
       can_manage_shop_folder: { Args: { _folder: string }; Returns: boolean }
       claim_platform_admin: { Args: never; Returns: boolean }
       gen_booking_code: { Args: never; Returns: string }
@@ -851,6 +963,7 @@ export type Database = {
       public_booking_options: { Args: { _slug: string }; Returns: Json }
       public_request_cancellation: { Args: { _token: string }; Returns: Json }
       publish_site: { Args: { _shop: string }; Returns: string }
+      seed_financial_categories: { Args: { _shop: string }; Returns: undefined }
       service_find_user: { Args: { _email: string }; Returns: string }
       shares_shop: { Args: { _a: string; _b: string }; Returns: boolean }
       shop_folder_is_active: { Args: { _folder: string }; Returns: boolean }
@@ -896,6 +1009,8 @@ export type Database = {
         | "cancelled"
         | "no_show"
         | "cancel_requested"
+      finance_entry_status: "pending" | "paid" | "cancelled"
+      finance_entry_type: "income" | "expense"
       payment_method: "cash" | "pix" | "credit_card" | "debit_card" | "other"
       shop_role: "owner" | "barber"
       shop_status: "active" | "suspended"
@@ -1034,6 +1149,8 @@ export const Constants = {
         "no_show",
         "cancel_requested",
       ],
+      finance_entry_status: ["pending", "paid", "cancelled"],
+      finance_entry_type: ["income", "expense"],
       payment_method: ["cash", "pix", "credit_card", "debit_card", "other"],
       shop_role: ["owner", "barber"],
       shop_status: ["active", "suspended"],
