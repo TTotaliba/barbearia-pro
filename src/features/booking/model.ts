@@ -77,7 +77,7 @@ export function zonedTimeToUtc(dateKey: string, time: string, tz: string): Date 
     const p = zonedParts(new Date(ms), tz);
     const [py, pm, pd] = p.dateKey.split("-").map(Number) as [number, number, number];
     const [ph, pmin] = p.time.split(":").map(Number) as [number, number];
-    return Date.UTC(py, pm - 1, pd, ph, pmin, p["second"]s) - ms;
+    return Date.UTC(py, pm - 1, pd, ph, pmin, p.seconds) - ms;
   };
   let ts = guess - offsetAt(guess);
   ts = guess - offsetAt(ts);
