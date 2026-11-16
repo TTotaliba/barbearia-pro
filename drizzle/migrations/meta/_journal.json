@@ -64,6 +64,13 @@
       "when": 1794020464299,
       "tag": "0008_service_duration_optional",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794838982654,
+      "tag": "0009_financial_structure",
+      "breakpoints": true
     }
   ]
 }
