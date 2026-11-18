@@ -44,3 +44,24 @@ describe("parseAmount", () => {
     expect(parseAmount("1,234")).toBeNull();
   });
 });
+
+import { derive, pctChange, previousPeriod } from "./model";
+describe("derive", () => {
+  const base = { income_pending: 0, expense_pending: 0, commission_generated: 0, commission_paid: 0, commission_pending_all: 0, cash_balance: 0, appointments_completed: 0 };
+  it("profit deducts only pending commissions (paid ones are already expenses)", () => {
+    const d = derive({ ...base, income_paid: 100, expense_paid: 30, commission_pending: 15, appointments_paid: 2, appointments_paid_amount: 80 });
+    expect(d).toEqual({ result: 70, estimatedProfit: 55, averageTicket: 40 });
+  });
+  it("ticket is zero without paid appointments", () => {
+    expect(derive({ ...base, income_paid: 0, expense_paid: 0, commission_pending: 0, appointments_paid: 0, appointments_paid_amount: 0 }).averageTicket).toBe(0);
+  });
+});
+describe("comparison", () => {
+  it("previous month / year / custom", () => {
+    expect(previousPeriod("month", "2026-03-15", { from: "2026-03-01", to: "2026-03-31" })).toEqual({ from: "2026-02-01", to: "2026-02-28" });
+    expect(previousPeriod("year", "2026-03-15", { from: "2026-01-01", to: "2026-12-31" })).toEqual({ from: "2025-01-01", to: "2025-12-31" });
+    expect(previousPeriod("custom", "x", { from: "2026-11-11", to: "2026-11-20" })).toEqual({ from: "2026-11-01", to: "2026-11-10" });
+    expect(previousPeriod("all", "x", { from: null, to: null })).toBeNull();
+  });
+  it("pct change", () => { expect(pctChange(150, 100)).toBe(50); expect(pctChange(5, 0)).toBeNull(); });
+});

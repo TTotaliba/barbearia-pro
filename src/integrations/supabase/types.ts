@@ -449,39 +449,130 @@ export type Database = {
           },
         ]
       }
-      commissions: {
+      commission_rules: {
         Row: {
-          amount_cents: number
-          appointment_id: string
           barbershop_id: string
           created_at: string
           id: string
-          membership_id: string
-          rate: number
+          kind: Database["public"]["Enums"]["commission_kind"]
+          membership_id: string | null
+          service_id: string | null
+          updated_at: string
+          value: number
         }
         Insert: {
-          amount_cents: number
-          appointment_id: string
           barbershop_id: string
           created_at?: string
           id?: string
-          membership_id: string
-          rate: number
+          kind?: Database["public"]["Enums"]["commission_kind"]
+          membership_id?: string | null
+          service_id?: string | null
+          updated_at?: string
+          value: number
         }
         Update: {
-          amount_cents?: number
-          appointment_id?: string
           barbershop_id?: string
           created_at?: string
           id?: string
-          membership_id?: string
+          kind?: Database["public"]["Enums"]["commission_kind"]
+          membership_id?: string | null
+          service_id?: string | null
+          updated_at?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commission_rules_barbershop_id_fkey"
+            columns: ["barbershop_id"]
+            isOneToOne: false
+            referencedRelation: "barbershops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commission_rules_membership_id_fkey"
+            columns: ["membership_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commission_rules_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      commissions: {
+        Row: {
+          amount: number | null
+          amount_cents: number
+          appointment_id: string
+          barbershop_id: string
+          base_amount: number | null
+          cancelled_at: string | null
+          created_at: string
+          id: string
+          income_entry_id: string | null
+          membership_id: string
+          paid_at: string | null
+          payout_entry_id: string | null
+          rate: number
+          ref_date: string | null
+          rule_kind: Database["public"]["Enums"]["commission_kind"] | null
+          rule_scope: string | null
+          rule_value: number | null
+          service_price: number | null
+          status: Database["public"]["Enums"]["commission_status"]
+        }
+        Insert: {
+          amount?: number | null
+          amount_cents?: number
+          appointment_id: string
+          barbershop_id: string
+          base_amount?: number | null
+          cancelled_at?: string | null
+          created_at?: string
+          id?: string
+          income_entry_id?: string | null
+          membership_id: string
+          paid_at?: string | null
+          payout_entry_id?: string | null
           rate?: number
+          ref_date?: string | null
+          rule_kind?: Database["public"]["Enums"]["commission_kind"] | null
+          rule_scope?: string | null
+          rule_value?: number | null
+          service_price?: number | null
+          status?: Database["public"]["Enums"]["commission_status"]
+        }
+        Update: {
+          amount?: number | null
+          amount_cents?: number
+          appointment_id?: string
+          barbershop_id?: string
+          base_amount?: number | null
+          cancelled_at?: string | null
+          created_at?: string
+          id?: string
+          income_entry_id?: string | null
+          membership_id?: string
+          paid_at?: string | null
+          payout_entry_id?: string | null
+          rate?: number
+          ref_date?: string | null
+          rule_kind?: Database["public"]["Enums"]["commission_kind"] | null
+          rule_scope?: string | null
+          rule_value?: number | null
+          service_price?: number | null
+          status?: Database["public"]["Enums"]["commission_status"]
         }
         Relationships: [
           {
             foreignKeyName: "commissions_appointment_id_fkey"
             columns: ["appointment_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "appointments"
             referencedColumns: ["id"]
           },
@@ -493,10 +584,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "commissions_income_entry_id_fkey"
+            columns: ["income_entry_id"]
+            isOneToOne: false
+            referencedRelation: "financial_entries"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "commissions_membership_id_fkey"
             columns: ["membership_id"]
             isOneToOne: false
             referencedRelation: "memberships"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commissions_payout_entry_id_fkey"
+            columns: ["payout_entry_id"]
+            isOneToOne: false
+            referencedRelation: "financial_entries"
             referencedColumns: ["id"]
           },
         ]
@@ -889,6 +994,7 @@ export type Database = {
           slot_start: string
         }[]
       }
+      _sync_commission: { Args: { _appointment: string }; Returns: undefined }
       accept_invitation: { Args: { _token: string }; Returns: string }
       admin_create_barbershop: {
         Args: {
@@ -919,9 +1025,17 @@ export type Database = {
           status: Database["public"]["Enums"]["shop_status"]
         }[]
       }
+      appointment_payment_info: {
+        Args: { _appointment: string }
+        Returns: Json
+      }
       can_manage_finance: { Args: { _shop: string }; Returns: boolean }
       can_manage_shop_folder: { Args: { _folder: string }; Returns: boolean }
       claim_platform_admin: { Args: never; Returns: boolean }
+      finance_report: {
+        Args: { _from: string; _shop: string; _to: string }
+        Returns: Json
+      }
       gen_booking_code: { Args: never; Returns: string }
       has_shop_role: {
         Args: {
@@ -934,7 +1048,20 @@ export type Database = {
       is_member: { Args: { _shop: string; _uid: string }; Returns: boolean }
       is_platform_admin: { Args: { _uid: string }; Returns: boolean }
       is_reserved_slug: { Args: { _slug: string }; Returns: boolean }
+      my_finance_report: {
+        Args: { _from: string; _shop: string; _to: string }
+        Returns: Json
+      }
       my_membership_id: { Args: { _shop: string }; Returns: string }
+      pay_commissions: {
+        Args: {
+          _date?: string
+          _ids: string[]
+          _method: Database["public"]["Enums"]["payment_method"]
+          _shop: string
+        }
+        Returns: string
+      }
       platform_has_admin: { Args: never; Returns: boolean }
       public_appointment: { Args: { _token: string }; Returns: Json }
       public_available_slots: {
@@ -989,8 +1116,21 @@ export type Database = {
           slot_start: string
         }[]
       }
+      staff_register_payment: {
+        Args: {
+          _amount?: number
+          _appointment: string
+          _date?: string
+          _method: Database["public"]["Enums"]["payment_method"]
+        }
+        Returns: string
+      }
       staff_reschedule_appointment: {
         Args: { _id: string; _professional: string; _starts_at: string }
+        Returns: undefined
+      }
+      staff_reverse_payment: {
+        Args: { _appointment: string }
         Returns: undefined
       }
       staff_set_appointment_status: {
@@ -1009,6 +1149,8 @@ export type Database = {
         | "cancelled"
         | "no_show"
         | "cancel_requested"
+      commission_kind: "percent" | "fixed"
+      commission_status: "pending" | "paid" | "cancelled"
       finance_entry_status: "pending" | "paid" | "cancelled"
       finance_entry_type: "income" | "expense"
       payment_method: "cash" | "pix" | "credit_card" | "debit_card" | "other"
@@ -1149,6 +1291,8 @@ export const Constants = {
         "no_show",
         "cancel_requested",
       ],
+      commission_kind: ["percent", "fixed"],
+      commission_status: ["pending", "paid", "cancelled"],
       finance_entry_status: ["pending", "paid", "cancelled"],
       finance_entry_type: ["income", "expense"],
       payment_method: ["cash", "pix", "credit_card", "debit_card", "other"],

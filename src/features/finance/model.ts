@@ -11,7 +11,7 @@ export const METHOD_LABEL: Record<PaymentMethod, string> = {
   cash: "Dinheiro", pix: "Pix", credit_card: "Cartão de crédito", debit_card: "Cartão de débito", other: "Outro",
 };
 
-export type PeriodMode = "day" | "week" | "month" | "custom" | "all";
+export type PeriodMode = "day" | "week" | "month" | "year" | "custom" | "all";
 export interface Period { from: string | null; to: string | null }
 
 /** Date range (inclusive keys) for a filter mode around an anchor date. Weeks start on Monday. */
@@ -29,6 +29,7 @@ export function periodRange(mode: PeriodMode, anchor: string, custom?: Period): 
     const mm = String(m).padStart(2, "0");
     return { from: `${y}-${mm}-01`, to: `${y}-${mm}-${String(last).padStart(2, "0")}` };
   }
+  if (mode === "year") return { from: `${anchor.slice(0, 4)}-01-01`, to: `${anchor.slice(0, 4)}-12-31` };
   const from = custom?.from || null;
   const to = custom?.to || null;
   if (from && to && from > to) return { from: to, to: from };
@@ -44,7 +45,44 @@ export function shiftAnchor(mode: PeriodMode, anchor: string, dir: 1 | -1): stri
     const d = new Date(Date.UTC(y, m - 1 + dir, 1));
     return d.toISOString().slice(0, 10);
   }
+  if (mode === "year") return `${Number(anchor.slice(0, 4)) + dir}-01-01`;
   return anchor;
+}
+
+const dayNum = (k: string) => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)) / 86_400_000;
+
+/** The equivalent previous period, for comparisons. Null when the range is open. */
+export function previousPeriod(mode: PeriodMode, anchor: string, p: Period): Period | null {
+  if (!p.from || !p.to) return null;
+  if (mode === "day" || mode === "week" || mode === "month" || mode === "year") return periodRange(mode, shiftAnchor(mode, anchor, -1));
+  const len = dayNum(p.to) - dayNum(p.from) + 1;
+  return { from: addDaysKey(p.from, -len), to: addDaysKey(p.from, -1) };
+}
+
+/** % change vs previous; null when there is no base to compare. */
+export function pctChange(cur: number, prev: number): number | null {
+  if (!prev) return null;
+  return Math.round(((cur - prev) / Math.abs(prev)) * 1000) / 10;
+}
+
+export interface ReportTotals {
+  income_paid: number; income_pending: number; expense_paid: number; expense_pending: number;
+  commission_generated: number; commission_pending: number; commission_paid: number; commission_pending_all: number;
+  cash_balance: number; appointments_completed: number; appointments_paid: number; appointments_paid_amount: number;
+}
+
+/**
+ * Accounting rules: revenue counted once when received; commission payouts are already expenses,
+ * so only still-pending commissions are deducted for the estimated profit (never twice).
+ */
+export function derive(t: ReportTotals) {
+  const n = (v: number | string) => Math.round(Number(v) * 100);
+  const result = n(t.income_paid) - n(t.expense_paid);
+  return {
+    result: result / 100,
+    estimatedProfit: (result - n(t.commission_pending)) / 100,
+    averageTicket: t.appointments_paid ? Math.round(n(t.appointments_paid_amount) / t.appointments_paid) / 100 : 0,
+  };
 }
 
 export function periodLabel(mode: PeriodMode, p: Period): string {
@@ -52,6 +90,7 @@ export function periodLabel(mode: PeriodMode, p: Period): string {
   if (!p.from && !p.to) return "Todo o histórico";
   if (mode === "day" && p.from) return formatDateKey(p.from);
   if (mode === "month" && p.from) return formatDateKey(p.from, { month: "long", year: "numeric" });
+  if (mode === "year" && p.from) return p.from.slice(0, 4);
   const f = (k: string | null) => (k ? formatDateKey(k, { day: "2-digit", month: "short", year: "numeric" }) : "…");
   return `${f(p.from)} – ${f(p.to)}`;
 }

@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import type { ReportTotals } from "./model";
 import { supabase } from "@/integrations/supabase/client";
 import type { EntryStatus, EntryType, PaymentMethod, Period } from "./model";
 
@@ -110,4 +111,129 @@ export async function cancelEntry(id: string) {
   const { data, error } = await supabase.from("financial_entries").update({ status: "cancelled" }).eq("id", id).select("id");
   if (error) throw friendly(error);
   if (!data?.length) throw new Error("Você não tem permissão para cancelar este lançamento.");
+}
+
+/* ---------------- Reports & commissions ---------------- */
+
+export interface BarberRow { membership_id: string; name: string; completed: number; paid_count: number; revenue: number; commission: number; commission_pending: number; commission_paid: number }
+export interface ServiceRow { service: string; completed: number; paid_count: number; revenue: number }
+export interface ReportAppointment {
+  id: string; starts_at: string; client: string | null; service: string | null; price: number; barber: string;
+  payment: "none" | "pending" | "paid"; paid_amount: number | null; method: PaymentMethod | null; commission: number | null; commission_status: string | null;
+}
+export interface FinanceReport extends ReportTotals { by_barber: BarberRow[]; by_service: ServiceRow[]; appointments: ReportAppointment[] }
+
+const num = (o: Record<string, unknown>) => {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(o)) out[k] = typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v;
+  return out;
+};
+
+export const reportQuery = (shopId: string, p: Period | null) =>
+  queryOptions({
+    queryKey: [...financeKeys.all(shopId), "report", p?.from ?? null, p?.to ?? null],
+    enabled: !!p,
+    queryFn: async (): Promise<FinanceReport> => {
+      const { data, error } = await supabase.rpc("finance_report", { _shop: shopId, _from: p!.from as string, _to: p!.to as string });
+      if (error) throw error;
+      const r = data as unknown as FinanceReport;
+      return { ...(num(r as never) as unknown as FinanceReport), by_barber: r.by_barber.map((b) => num(b as never) as unknown as BarberRow), by_service: r.by_service.map((b) => num(b as never) as unknown as ServiceRow), appointments: r.appointments.map((b) => num(b as never) as unknown as ReportAppointment) };
+    },
+  });
+
+export interface MyReport {
+  appointments_completed: number; services_value: number; commission_generated: number; commission_pending: number; commission_paid: number;
+  commission_pending_all: number; received_in_period: number;
+  by_service: { service: string; count: number; value: number }[];
+  history: { id: string; starts_at: string; client: string | null; service: string | null; price: number; commission: number | null; commission_status: string | null; rule: string | null; paid_at: string | null }[];
+}
+export const myReportQuery = (shopId: string, p: Period) =>
+  queryOptions({
+    queryKey: ["my-finance", shopId, p.from, p.to],
+    queryFn: async (): Promise<MyReport> => {
+      const { data, error } = await supabase.rpc("my_finance_report", { _shop: shopId, _from: p.from as string, _to: p.to as string });
+      if (error) throw error;
+      const r = data as unknown as MyReport;
+      return { ...(num(r as never) as unknown as MyReport), by_service: r.by_service.map((x) => num(x as never) as never), history: r.history.map((x) => num(x as never) as never) };
+    },
+  });
+
+export interface CommissionRow {
+  id: string; membership_id: string; appointment_id: string; status: "pending" | "paid" | "cancelled"; amount: number | null;
+  service_price: number | null; base_amount: number | null; rule_kind: "percent" | "fixed" | null; rule_value: number | null; rule_scope: string | null;
+  ref_date: string | null; paid_at: string | null; created_at: string;
+  appointment: { service_name: string | null; client_name: string | null; starts_at: string } | null;
+}
+export const commissionsQuery = (shopId: string, p: Period) =>
+  queryOptions({
+    queryKey: [...financeKeys.all(shopId), "commissions", p.from, p.to],
+    queryFn: async (): Promise<CommissionRow[]> => {
+      let q = supabase.from("commissions")
+        .select("id, membership_id, appointment_id, status, amount, service_price, base_amount, rule_kind, rule_value, rule_scope, ref_date, paid_at, created_at, appointment:appointments(service_name, client_name, starts_at)")
+        .eq("barbershop_id", shopId).neq("status", "cancelled").order("ref_date", { ascending: false }).limit(2000);
+      if (p.from) q = q.gte("ref_date", p.from);
+      if (p.to) q = q.lte("ref_date", p.to);
+      const { data, error } = await q;
+      if (error) throw error;
+      return (data ?? []).map((c) => num(c as never) as unknown as CommissionRow);
+    },
+  });
+
+export interface CommissionRule { id: string; membership_id: string | null; service_id: string | null; kind: "percent" | "fixed"; value: number }
+export const rulesQuery = (shopId: string) =>
+  queryOptions({
+    queryKey: [...financeKeys.all(shopId), "rules"],
+    queryFn: async (): Promise<CommissionRule[]> => {
+      const { data, error } = await supabase.from("commission_rules").select("id, membership_id, service_id, kind, value").eq("barbershop_id", shopId);
+      if (error) throw error;
+      return (data ?? []).map((r) => ({ ...r, value: Number(r.value) }));
+    },
+  });
+export const shopPeopleQuery = (shopId: string) =>
+  queryOptions({
+    queryKey: [...financeKeys.all(shopId), "people"],
+    queryFn: async () => {
+      const [team, services] = await Promise.all([
+        supabase.rpc("shop_team", { _shop: shopId }),
+        supabase.from("services").select("id, name, active").eq("barbershop_id", shopId).order("name"),
+      ]);
+      if (services.error) throw services.error;
+      const members = team.error ? [] : ((team.data as unknown as { id: string; name: string; role: string }[]) ?? []);
+      return { members, services: services.data ?? [] };
+    },
+  });
+
+export async function saveRule(shopId: string, rule: Omit<CommissionRule, "id"> & { id?: string }) {
+  const row = { barbershop_id: shopId, membership_id: rule.membership_id, service_id: rule.service_id, kind: rule.kind, value: rule.value };
+  const { error } = rule.id
+    ? await supabase.from("commission_rules").update(row).eq("id", rule.id)
+    : await supabase.from("commission_rules").insert(row);
+  if (error) throw new Error(error.code === "23505" ? "Já existe uma regra para essa combinação." : error.message);
+}
+export async function deleteRule(id: string) {
+  const { error } = await supabase.from("commission_rules").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+}
+export async function payCommissions(shopId: string, ids: string[], method: PaymentMethod, date: string) {
+  const { error } = await supabase.rpc("pay_commissions", { _shop: shopId, _ids: ids, _method: method, _date: date });
+  if (error) throw new Error(error.message);
+}
+
+export interface PaymentInfo { payment_status: "none" | "pending" | "paid"; method: PaymentMethod | null; amount: number | null; commission_status: string | null; commission_amount: number | null; commission_scope: string | null }
+export const paymentInfoQuery = (appointmentId: string) =>
+  queryOptions({
+    queryKey: ["payment-info", appointmentId],
+    queryFn: async (): Promise<PaymentInfo | null> => {
+      const { data, error } = await supabase.rpc("appointment_payment_info", { _appointment: appointmentId });
+      if (error) throw error;
+      return data ? (num(data as never) as unknown as PaymentInfo) : null;
+    },
+  });
+export async function registerPayment(appointmentId: string, method: PaymentMethod, amount: number) {
+  const { error } = await supabase.rpc("staff_register_payment", { _appointment: appointmentId, _method: method, _amount: amount });
+  if (error) throw new Error(error.message);
+}
+export async function reversePayment(appointmentId: string) {
+  const { error } = await supabase.rpc("staff_reverse_payment", { _appointment: appointmentId });
+  if (error) throw new Error(error.message);
 }

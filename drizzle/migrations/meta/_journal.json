@@ -71,6 +71,13 @@
       "when": 1794838982654,
       "tag": "0009_financial_structure",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795036138677,
+      "tag": "0010_finance_commissions_reports",
+      "breakpoints": true
     }
   ]
 }
