@@ -1,5 +1,5 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { Clock, MailPlus, RotateCw, UserPlus } from "lucide-react";
@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { saveProfessionalSettings } from "@/features/booking/api";
-import { setMemberActive, teamQuery, type TeamMember } from "@/features/team/api";
+import { financeAccessQuery, setFinanceAccess, setMemberActive, teamQuery, type TeamMember } from "@/features/team/api";
 import { inviteBarber, resendBarberInvite } from "@/features/team/team.functions";
 
 export const Route = createFileRoute("/_authenticated/painel/$shopId/equipe")({
@@ -99,6 +99,14 @@ function MemberRow({ shopId, m, onChanged }: { shopId: string; m: TeamMember; on
     onSuccess: (r) => toast.success(`Convite reenviado para ${r.email}.`),
     onError: (e: Error) => toast.error(e.message),
   });
+  const finance = useQuery(financeAccessQuery(shopId));
+  const qc = useQueryClient();
+  const hasFinance = !!finance.data?.[m.id];
+  const toggleFinance = useMutation({
+    mutationFn: (v: boolean) => setFinanceAccess(m.id, v),
+    onSuccess: (_d, v) => { toast.success(v ? `${m.name} agora pode gerenciar o financeiro.` : `${m.name} não acessa mais o financeiro.`); qc.invalidateQueries({ queryKey: ["team-finance", shopId] }); },
+    onError: (e: Error) => toast.error(e.message),
+  });
   return (
     <li className="flex flex-wrap items-center gap-4 p-4">
       <div className="min-w-0 flex-1">
@@ -120,6 +128,12 @@ function MemberRow({ shopId, m, onChanged }: { shopId: string; m: TeamMember; on
         )}
         <Button size="sm" variant="ghost" disabled={toggle.isPending} onClick={() => toggle.mutate()}>{m.active ? "Desativar" : "Reativar"}</Button>
       </div>
+      {m.active && (
+        <label className="flex w-full items-center gap-3 text-sm text-muted-foreground">
+          <Switch checked={hasFinance} disabled={toggleFinance.isPending || finance.isLoading} onCheckedChange={(v) => toggleFinance.mutate(v)} aria-label={`Acesso ao financeiro para ${m.name}`} />
+          Pode gerenciar o financeiro da barbearia
+        </label>
+      )}
     </li>
   );
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useMatches, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, Clock, LayoutDashboard, LogOut, Palette, Store, UserRound, Users, Contact } from "lucide-react";
+import { CalendarDays, Clock, LayoutDashboard, LogOut, Palette, Store, UserRound, Users, Contact, Wallet } from "lucide-react";
 import { accessQuery } from "@/lib/access";
 import { supabase } from "@/integrations/supabase/client";
 import { Brand } from "./brand";
@@ -60,6 +60,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link to="/painel/$shopId/clientes" params={{ shopId }} className={linkClass} activeProps={activeClass}>
                   <Contact className="h-4 w-4" /> Clientes
                 </Link>
+                {s.canManageFinance && (
+                  <Link to="/painel/$shopId/financeiro" params={{ shopId }} className={linkClass} activeProps={activeClass}>
+                    <Wallet className="h-4 w-4" /> Financeiro
+                  </Link>
+                )}
                 {owner && (
                   <>
                     <Link to="/painel/$shopId/equipe" params={{ shopId }} className={linkClass} activeProps={activeClass}>
@@ -92,6 +97,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
             {activeShops[0] && (
               <Link to="/painel/$shopId/horarios" params={{ shopId: activeShops[0].barbershop.id }}>Horários</Link>
+            )}
+            {activeShops[0]?.canManageFinance && (
+              <Link to="/painel/$shopId/financeiro" params={{ shopId: activeShops[0].barbershop.id }}>Financeiro</Link>
             )}
             {activeShops[0]?.role === "owner" && (
               <Link to="/painel/$shopId/equipe" params={{ shopId: activeShops[0].barbershop.id }}>Equipe</Link>

@@ -7,6 +7,8 @@ export type ShopRole = Database["public"]["Enums"]["shop_role"];
 export interface ShopAccess {
   membershipId: string;
   role: ShopRole;
+  /** Owner, or member granted the finance permission. UX only; RLS enforces it. */
+  canManageFinance: boolean;
   barbershop: { id: string; name: string; slug: string; status: Database["public"]["Enums"]["shop_status"] };
 }
 
@@ -39,7 +41,7 @@ export const accessQuery = () =>
         supabase.rpc("platform_has_admin"),
         supabase
           .from("memberships")
-          .select("id, role, barbershops(id, name, slug, status)")
+          .select("id, role, can_manage_finance, barbershops(id, name, slug, status)")
           .eq("user_id", user.id)
           .eq("active", true),
       ]);
@@ -53,7 +55,7 @@ export const accessQuery = () =>
         platformHasAdmin: !!hasAdmin.data,
         shops: (memberships.data ?? [])
           .filter((m) => m.barbershops)
-          .map((m) => ({ membershipId: m.id, role: m.role, barbershop: m.barbershops! })),
+          .map((m) => ({ membershipId: m.id, role: m.role, canManageFinance: m.role === "owner" || m.can_manage_finance, barbershop: m.barbershops! })),
       };
     },
   });

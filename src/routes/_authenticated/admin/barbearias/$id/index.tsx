@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import type { ReactNode } from "react";
-import { ArrowLeft, Clock, ExternalLink, Mail, MapPin, MessageCircle, Pencil, Phone, Power, Settings2, UserRound } from "lucide-react";
+import { ArrowLeft, Clock, ExternalLink, Mail, MapPin, MessageCircle, Pencil, Phone, Power, Settings2, UserRound, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { adminShopQuery, formatDate, WEEKDAYS } from "@/features/barbershops/api";
@@ -68,6 +68,11 @@ function ShopDetail() {
               </a>
             </Button>
           )}
+          <Button variant="outline" asChild>
+            <Link to="/admin/barbearias/$id/financeiro" params={{ id }}>
+              <Wallet className="h-4 w-4" /> Financeiro
+            </Link>
+          </Button>
           <Button variant="outline" asChild>
             <Link to="/admin/barbearias/$id/editar" params={{ id }}>
               <Pencil className="h-4 w-4" /> Editar
