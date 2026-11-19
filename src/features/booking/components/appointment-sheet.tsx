@@ -19,6 +19,8 @@ import {
 } from "../api";
 import { formatDateKey, todayKey, zonedParts, type AppointmentStatus } from "../model";
 import { StatusBadge } from "./status-badge";
+import { PaymentSection } from "@/features/finance/components/payment-section";
+import { accessQuery } from "@/lib/access";
 
 export function AppointmentSheet({
   shopId,
@@ -71,11 +73,13 @@ function Details({ shopId, a, professionals, tz, isOwner, onClose }: { shopId: s
       );
       setConfirmCancel(false);
       refresh();
-      onClose();
+      if (s !== "completed") onClose();
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const access = useQuery(accessQuery());
+  const canFinance = !!access.data?.shops.find((s) => s.barbershop.id === shopId)?.canManageFinance;
   const history = useQuery({ ...clientHistoryQuery(shopId, a.client_id), enabled: !rescheduling });
 
   return (
@@ -110,6 +114,8 @@ function Details({ shopId, a, professionals, tz, isOwner, onClose }: { shopId: s
         <Item icon={<Hash className="h-4 w-4" />} label="Código"><span className="font-mono tracking-widest">{a.code ?? "—"}</span> · {a.source === "online" ? "Agendado pelo site" : "Agendado pela equipe"}</Item>
         {a.clients?.notes && <Item icon={<span className="h-4 w-4" />} label="Observações">{a.clients.notes}</Item>}
       </dl>
+
+      {a.status === "completed" && <PaymentSection shopId={shopId} appointmentId={a.id} priceCents={a.price_cents} canManage={canFinance} />}
 
       {!rescheduling && (
         <div className="grid grid-cols-2 gap-2">

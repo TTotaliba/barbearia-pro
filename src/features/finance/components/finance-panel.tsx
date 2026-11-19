@@ -11,6 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
+import { FinanceOverview } from "./overview";
+import { CommissionsTab } from "./commissions-tab";
+import { ReportsTab } from "./reports-tab";
 import { formatDateKey, todayKey, zonedParts } from "@/features/booking/model";
 import {
   cancelEntry, categoriesQuery, createEntry, entriesQuery, financeKeys, linkableAppointmentsQuery, updateEntry,
@@ -22,7 +25,7 @@ import {
 } from "../model";
 
 const MODES: { value: PeriodMode; label: string }[] = [
-  { value: "day", label: "Dia" }, { value: "week", label: "Semana" }, { value: "month", label: "Mês" },
+  { value: "day", label: "Dia" }, { value: "week", label: "Semana" }, { value: "month", label: "Mês" }, { value: "year", label: "Ano" },
   { value: "custom", label: "Período" }, { value: "all", label: "Tudo" },
 ];
 
@@ -34,6 +37,7 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
   const [typeFilter, setTypeFilter] = useState<"all" | EntryType>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | EntryStatus>("all");
   const [q, setQ] = useState("");
+  const [tab, setTab] = useState<"overview" | "entries" | "commissions" | "reports">("overview");
   const [editing, setEditing] = useState<FinanceEntry | { new: EntryType } | null>(null);
   const [cancelling, setCancelling] = useState<FinanceEntry | null>(null);
   const qc = useQueryClient();
@@ -79,7 +83,7 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
               </button>
             ))}
           </div>
-          {(mode === "day" || mode === "week" || mode === "month") && (
+          {(mode === "day" || mode === "week" || mode === "month" || mode === "year") && (
             <div className="flex items-center gap-1">
               <Button size="icon" variant="ghost" aria-label="Período anterior" onClick={() => setAnchor(shiftAnchor(mode, anchor, -1))}><ChevronLeft className="h-4 w-4" /></Button>
               <span className="min-w-40 text-center text-sm font-medium">{cap(periodLabel(mode, period))}</span>
@@ -97,14 +101,24 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
         </div>
       </section>
 
+      <div className="flex gap-1 overflow-x-auto border-b border-border" role="tablist" aria-label="Seções do financeiro">
+        {([["overview", "Visão geral"], ["entries", "Lançamentos"], ["commissions", "Comissões"], ["reports", "Relatórios"]] as const).map(([v, l]) => (
+          <button key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)}
+            className={cn("-mb-px whitespace-nowrap border-b-2 px-4 py-2 text-sm transition-colors", tab === v ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>{l}</button>
+        ))}
+      </div>
+
+      {tab === "overview" && <FinanceOverview shopId={shopId} mode={mode} anchor={anchor} period={period} />}
+      {tab === "commissions" && <CommissionsTab shopId={shopId} period={period} timezone={timezone} readOnly={readOnly} />}
+      {tab === "reports" && <ReportsTab shopId={shopId} period={period} label={cap(periodLabel(mode, period))} timezone={timezone} />}
+      {tab === "entries" && (<>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label="Receitas" value={summary.income} icon={<ArrowUpCircle className="h-5 w-5 text-success" />} hint="Recebidas no período" />
         <Kpi label="Despesas" value={summary.expense} icon={<ArrowDownCircle className="h-5 w-5 text-destructive" />} hint="Pagas no período" />
-        <Kpi label="Saldo" value={summary.balance} icon={<Scale className="h-5 w-5 text-primary" />} hint="Receitas − despesas" emphasis={summary.balance < 0 ? "neg" : "pos"} />
+        <Kpi label="Resultado" value={summary.balance} icon={<Scale className="h-5 w-5 text-primary" />} hint="Receitas − despesas" emphasis={summary.balance < 0 ? "neg" : "pos"} />
         <Kpi label="Pendentes" value={summary.pendingIncome + summary.pendingExpense} icon={<Hourglass className="h-5 w-5 text-primary" />}
           hint={`A receber ${money(summary.pendingIncome)} · A pagar ${money(summary.pendingExpense)}`} />
       </div>
-
       <section className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="mr-auto text-xl font-semibold">Lançamentos</h2>
@@ -167,6 +181,7 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
           </ul>
         )}
       </section>
+      </>)}
 
       {editing && categories.data && (
         <EntryDialog shopId={shopId} timezone={timezone} categories={categories.data}
@@ -194,7 +209,7 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
   );
 }
 
-function Kpi({ label, value, icon, hint, emphasis }: { label: string; value: number; icon: React.ReactNode; hint: string; emphasis?: "pos" | "neg" }) {
+export function Kpi({ label, value, icon, hint, emphasis }: { label: string; value: number; icon: React.ReactNode; hint: string; emphasis?: "pos" | "neg" }) {
   return (
     <div className="rounded-xl border border-border bg-card p-4 shadow-soft" data-kpi={label}>
       <div className="flex items-center justify-between text-sm text-muted-foreground">{label}{icon}</div>
