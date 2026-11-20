@@ -75,7 +75,7 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
 
       <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-soft">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-border bg-muted p-1" role="tablist" aria-label="Período">
+          <div className="inline-flex max-w-full overflow-x-auto rounded-lg border border-border bg-muted p-1" role="tablist" aria-label="Período">
             {MODES.map((m) => (
               <button key={m.value} role="tab" aria-selected={mode === m.value} onClick={() => setMode(m.value)}
                 className={cn("rounded-md px-3 py-1.5 text-sm transition-colors", mode === m.value ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")}>

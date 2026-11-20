@@ -4,7 +4,7 @@ import { reportQuery } from "../api";
 import { derive, money, pctChange, previousPeriod, type Period, type PeriodMode } from "../model";
 
 export function Stat({ label, value, hint, delta, invert, format = "money", tone }: {
-  label: string; value: number; hint?: string; delta?: number | null; invert?: boolean; format?: "money" | "int"; tone?: "neg" | "pos";
+  label: string; value: number; hint?: string | undefined; delta?: number | null; invert?: boolean; format?: "money" | "int"; tone?: "neg" | "pos" | undefined;
 }) {
   const good = delta == null ? null : invert ? delta < 0 : delta > 0;
   return (

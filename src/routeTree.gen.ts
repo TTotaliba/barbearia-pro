@@ -30,6 +30,7 @@ import { Route as AuthenticatedPainelShopIdClientesRouteImport } from './routes/
 import { Route as AuthenticatedPainelShopIdEquipeRouteImport } from './routes/_authenticated/painel/$shopId/equipe'
 import { Route as AuthenticatedPainelShopIdFinanceiroRouteImport } from './routes/_authenticated/painel/$shopId/financeiro'
 import { Route as AuthenticatedPainelShopIdHorariosRouteImport } from './routes/_authenticated/painel/$shopId/horarios'
+import { Route as AuthenticatedPainelShopIdMeuFinanceiroRouteImport } from './routes/_authenticated/painel/$shopId/meu-financeiro'
 import { Route as AuthenticatedPainelShopIdPreviaRouteImport } from './routes/_authenticated/painel/$shopId/previa'
 import { Route as AuthenticatedPainelShopIdSiteRouteImport } from './routes/_authenticated/painel/$shopId/site'
 import { Route as AuthenticatedAdminBarbeariasIdIndexRouteImport } from './routes/_authenticated/admin/barbearias/$id/index'
@@ -148,6 +149,12 @@ const AuthenticatedPainelShopIdHorariosRoute =
     path: '/horarios',
     getParentRoute: () => AuthenticatedPainelShopIdRouteRoute,
   } as any)
+const AuthenticatedPainelShopIdMeuFinanceiroRoute =
+  AuthenticatedPainelShopIdMeuFinanceiroRouteImport.update({
+    id: '/meu-financeiro',
+    path: '/meu-financeiro',
+    getParentRoute: () => AuthenticatedPainelShopIdRouteRoute,
+  } as any)
 const AuthenticatedPainelShopIdPreviaRoute =
   AuthenticatedPainelShopIdPreviaRouteImport.update({
     id: '/previa',
@@ -199,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/painel/$shopId/equipe': typeof AuthenticatedPainelShopIdEquipeRoute
   '/painel/$shopId/financeiro': typeof AuthenticatedPainelShopIdFinanceiroRoute
   '/painel/$shopId/horarios': typeof AuthenticatedPainelShopIdHorariosRoute
+  '/painel/$shopId/meu-financeiro': typeof AuthenticatedPainelShopIdMeuFinanceiroRoute
   '/painel/$shopId/previa': typeof AuthenticatedPainelShopIdPreviaRoute
   '/painel/$shopId/site': typeof AuthenticatedPainelShopIdSiteRoute
   '/admin/barbearias/': typeof AuthenticatedAdminBarbeariasIndexRoute
@@ -226,6 +234,7 @@ export interface FileRoutesByTo {
   '/painel/$shopId/equipe': typeof AuthenticatedPainelShopIdEquipeRoute
   '/painel/$shopId/financeiro': typeof AuthenticatedPainelShopIdFinanceiroRoute
   '/painel/$shopId/horarios': typeof AuthenticatedPainelShopIdHorariosRoute
+  '/painel/$shopId/meu-financeiro': typeof AuthenticatedPainelShopIdMeuFinanceiroRoute
   '/painel/$shopId/previa': typeof AuthenticatedPainelShopIdPreviaRoute
   '/painel/$shopId/site': typeof AuthenticatedPainelShopIdSiteRoute
   '/admin/barbearias': typeof AuthenticatedAdminBarbeariasIndexRoute
@@ -255,6 +264,7 @@ export interface FileRoutesById {
   '/_authenticated/painel/$shopId/equipe': typeof AuthenticatedPainelShopIdEquipeRoute
   '/_authenticated/painel/$shopId/financeiro': typeof AuthenticatedPainelShopIdFinanceiroRoute
   '/_authenticated/painel/$shopId/horarios': typeof AuthenticatedPainelShopIdHorariosRoute
+  '/_authenticated/painel/$shopId/meu-financeiro': typeof AuthenticatedPainelShopIdMeuFinanceiroRoute
   '/_authenticated/painel/$shopId/previa': typeof AuthenticatedPainelShopIdPreviaRoute
   '/_authenticated/painel/$shopId/site': typeof AuthenticatedPainelShopIdSiteRoute
   '/_authenticated/admin/barbearias/': typeof AuthenticatedAdminBarbeariasIndexRoute
@@ -284,6 +294,7 @@ export interface FileRouteTypes {
     | '/painel/$shopId/equipe'
     | '/painel/$shopId/financeiro'
     | '/painel/$shopId/horarios'
+    | '/painel/$shopId/meu-financeiro'
     | '/painel/$shopId/previa'
     | '/painel/$shopId/site'
     | '/admin/barbearias/'
@@ -311,6 +322,7 @@ export interface FileRouteTypes {
     | '/painel/$shopId/equipe'
     | '/painel/$shopId/financeiro'
     | '/painel/$shopId/horarios'
+    | '/painel/$shopId/meu-financeiro'
     | '/painel/$shopId/previa'
     | '/painel/$shopId/site'
     | '/admin/barbearias'
@@ -339,6 +351,7 @@ export interface FileRouteTypes {
     | '/_authenticated/painel/$shopId/equipe'
     | '/_authenticated/painel/$shopId/financeiro'
     | '/_authenticated/painel/$shopId/horarios'
+    | '/_authenticated/painel/$shopId/meu-financeiro'
     | '/_authenticated/painel/$shopId/previa'
     | '/_authenticated/painel/$shopId/site'
     | '/_authenticated/admin/barbearias/'
@@ -509,6 +522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPainelShopIdHorariosRouteImport
       parentRoute: typeof AuthenticatedPainelShopIdRouteRoute
     }
+    '/_authenticated/painel/$shopId/meu-financeiro': {
+      id: '/_authenticated/painel/$shopId/meu-financeiro'
+      path: '/meu-financeiro'
+      fullPath: '/painel/$shopId/meu-financeiro'
+      preLoaderRoute: typeof AuthenticatedPainelShopIdMeuFinanceiroRouteImport
+      parentRoute: typeof AuthenticatedPainelShopIdRouteRoute
+    }
     '/_authenticated/painel/$shopId/previa': {
       id: '/_authenticated/painel/$shopId/previa'
       path: '/previa'
@@ -580,6 +600,7 @@ interface AuthenticatedPainelShopIdRouteRouteChildren {
   AuthenticatedPainelShopIdEquipeRoute: typeof AuthenticatedPainelShopIdEquipeRoute
   AuthenticatedPainelShopIdFinanceiroRoute: typeof AuthenticatedPainelShopIdFinanceiroRoute
   AuthenticatedPainelShopIdHorariosRoute: typeof AuthenticatedPainelShopIdHorariosRoute
+  AuthenticatedPainelShopIdMeuFinanceiroRoute: typeof AuthenticatedPainelShopIdMeuFinanceiroRoute
   AuthenticatedPainelShopIdPreviaRoute: typeof AuthenticatedPainelShopIdPreviaRoute
   AuthenticatedPainelShopIdSiteRoute: typeof AuthenticatedPainelShopIdSiteRoute
 }
@@ -594,6 +615,8 @@ const AuthenticatedPainelShopIdRouteRouteChildren: AuthenticatedPainelShopIdRout
       AuthenticatedPainelShopIdFinanceiroRoute,
     AuthenticatedPainelShopIdHorariosRoute:
       AuthenticatedPainelShopIdHorariosRoute,
+    AuthenticatedPainelShopIdMeuFinanceiroRoute:
+      AuthenticatedPainelShopIdMeuFinanceiroRoute,
     AuthenticatedPainelShopIdPreviaRoute: AuthenticatedPainelShopIdPreviaRoute,
     AuthenticatedPainelShopIdSiteRoute: AuthenticatedPainelShopIdSiteRoute,
   }

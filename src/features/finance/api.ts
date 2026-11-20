@@ -131,7 +131,7 @@ const num = (o: Record<string, unknown>) => {
 
 export const reportQuery = (shopId: string, p: Period | null) =>
   queryOptions({
-    queryKey: [...financeKeys.all(shopId), "report", p?.from ?? null, p?.to ?? null],
+    queryKey: [...financeKeys.all(shopId), "report", p ? p.from : "none", p ? p.to : "none"],
     enabled: !!p,
     queryFn: async (): Promise<FinanceReport> => {
       const { data, error } = await supabase.rpc("finance_report", { _shop: shopId, _from: p!.from as string, _to: p!.to as string });
@@ -203,7 +203,7 @@ export const shopPeopleQuery = (shopId: string) =>
     },
   });
 
-export async function saveRule(shopId: string, rule: Omit<CommissionRule, "id"> & { id?: string }) {
+export async function saveRule(shopId: string, rule: Omit<CommissionRule, "id"> & { id?: string | undefined }) {
   const row = { barbershop_id: shopId, membership_id: rule.membership_id, service_id: rule.service_id, kind: rule.kind, value: rule.value };
   const { error } = rule.id
     ? await supabase.from("commission_rules").update(row).eq("id", rule.id)
