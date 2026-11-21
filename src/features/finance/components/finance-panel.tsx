@@ -36,6 +36,7 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
   const [custom, setCustom] = useState({ from: today.slice(0, 8) + "01", to: today });
   const [typeFilter, setTypeFilter] = useState<"all" | EntryType>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | EntryStatus>("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"overview" | "entries" | "commissions" | "reports">("overview");
   const [editing, setEditing] = useState<FinanceEntry | { new: EntryType } | null>(null);
@@ -53,9 +54,10 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
     return (entries.data ?? []).filter((e) =>
       (typeFilter === "all" || e.type === typeFilter) &&
       (statusFilter === "all" || e.status === statusFilter) &&
+      (categoryFilter === "all" || (categoryFilter === "none" ? e.category_id === null : e.category_id === categoryFilter)) &&
       (!term || e.description.toLowerCase().includes(term) || catName(e.category_id).toLowerCase().includes(term)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [entries.data, typeFilter, statusFilter, q, categories.data]);
+  }, [entries.data, typeFilter, statusFilter, categoryFilter, q, categories.data]);
 
   const refresh = () => qc.invalidateQueries({ queryKey: financeKeys.all(shopId) });
   const cancel = useMutation({
@@ -65,22 +67,22 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
   });
 
   return (
-    <div className="space-y-6">
+    <div className="finance-panel min-w-0 space-y-6">
       {!readOnly && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button onClick={() => setEditing({ new: "income" })}><Plus className="h-4 w-4" /> Nova receita</Button>
           <Button variant="outline" onClick={() => setEditing({ new: "expense" })}><Plus className="h-4 w-4" /> Nova despesa</Button>
         </div>
       )}
 
-      <section className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-soft">
+      <section className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex max-w-full overflow-x-auto rounded-lg border border-border bg-muted p-1" role="tablist" aria-label="Período">
+          <div className="inline-flex max-w-full overflow-x-auto rounded-md bg-muted p-1" role="tablist" aria-label="Período">
             {MODES.map((m) => (
-              <button key={m.value} role="tab" aria-selected={mode === m.value} onClick={() => setMode(m.value)}
+              <Button type="button" variant="ghost" size="sm" key={m.value} role="tab" aria-selected={mode === m.value} onClick={() => setMode(m.value)}
                 className={cn("rounded-md px-3 py-1.5 text-sm transition-colors", mode === m.value ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")}>
                 {m.label}
-              </button>
+              </Button>
             ))}
           </div>
           {(mode === "day" || mode === "week" || mode === "month" || mode === "year") && (
@@ -103,16 +105,16 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
 
       <div className="flex gap-1 overflow-x-auto border-b border-border" role="tablist" aria-label="Seções do financeiro">
         {([["overview", "Visão geral"], ["entries", "Lançamentos"], ["commissions", "Comissões"], ["reports", "Relatórios"]] as const).map(([v, l]) => (
-          <button key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)}
-            className={cn("-mb-px whitespace-nowrap border-b-2 px-4 py-2 text-sm transition-colors", tab === v ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>{l}</button>
+          <Button variant="ghost" key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)}
+            className={cn("-mb-px h-12 shrink-0 rounded-none whitespace-nowrap border-b-2 px-4 py-2 text-sm transition-colors hover:bg-transparent", tab === v ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>{l}</Button>
         ))}
       </div>
 
-      {tab === "overview" && <FinanceOverview shopId={shopId} mode={mode} anchor={anchor} period={period} />}
+      {tab === "overview" && <FinanceOverview shopId={shopId} mode={mode} anchor={anchor} period={period} onEntries={() => setTab("entries")} />}
       {tab === "commissions" && <CommissionsTab shopId={shopId} period={period} timezone={timezone} readOnly={readOnly} />}
       {tab === "reports" && <ReportsTab shopId={shopId} period={period} label={cap(periodLabel(mode, period))} timezone={timezone} />}
       {tab === "entries" && (<>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-x-8 gap-y-3 border-b border-border pb-4 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label="Receitas" value={summary.income} icon={<ArrowUpCircle className="h-5 w-5 text-success" />} hint="Recebidas no período" />
         <Kpi label="Despesas" value={summary.expense} icon={<ArrowDownCircle className="h-5 w-5 text-destructive" />} hint="Pagas no período" />
         <Kpi label="Resultado" value={summary.balance} icon={<Scale className="h-5 w-5 text-primary" />} hint="Receitas − despesas" emphasis={summary.balance < 0 ? "neg" : "pos"} />
@@ -122,9 +124,9 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
       <section className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="mr-auto text-xl font-semibold">Lançamentos</h2>
-          <div className="relative">
+          <div className="relative min-w-0 flex-1 sm:flex-none">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input className="w-56 pl-9" placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} />
+            <Input className="w-full pl-9 sm:w-56" aria-label="Buscar lançamentos" placeholder="Buscar lançamentos" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as typeof typeFilter)}>
             <SelectTrigger className="w-36" aria-label="Filtrar por tipo"><SelectValue /></SelectTrigger>
@@ -133,6 +135,10 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
               <SelectItem value="income">Receitas</SelectItem>
               <SelectItem value="expense">Despesas</SelectItem>
             </SelectContent>
+          </Select>
+          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+            <SelectTrigger className="w-44" aria-label="Filtrar por categoria"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="all">Todas as categorias</SelectItem><SelectItem value="none">Sem categoria</SelectItem>{categories.data?.map((c) => <SelectItem key={c.id} value={c.id}>{c.name} · {TYPE_LABEL[c.type]}</SelectItem>)}</SelectContent>
           </Select>
           <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
             <SelectTrigger className="w-40" aria-label="Filtrar por situação"><SelectValue /></SelectTrigger>
@@ -150,16 +156,16 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
         ) : entries.error ? (
           <p className="text-sm text-destructive">Não foi possível carregar os lançamentos.</p>
         ) : rows.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Nenhum lançamento neste período.</div>
+          <div className="border-y border-border py-12 text-center text-sm text-muted-foreground">Nenhum lançamento neste período.</div>
         ) : (
-          <ul className="divide-y divide-border rounded-xl border border-border bg-card" aria-label="Lançamentos">
+          <ul className="divide-y divide-border border-y border-border" aria-label="Lançamentos">
             {rows.map((e) => (
-              <li key={e.id} className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3", e.status === "cancelled" && "opacity-60")}>
+              <li key={e.id} className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 py-4 sm:gap-x-4", e.status === "cancelled" && "opacity-60")}>
                 <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", e.type === "income" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive")}>
                   {e.type === "income" ? <ArrowUpCircle className="h-5 w-5" /> : <ArrowDownCircle className="h-5 w-5" />}
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className={cn("block truncate font-medium", e.status === "cancelled" && "line-through")}>{e.description}</span>
+                <span className="min-w-0 flex-1 basis-40">
+                  <span className={cn("block break-words font-medium", e.status === "cancelled" && "line-through")}>{e.description}</span>
                   <span className="block text-xs text-muted-foreground">
                     {formatDateKey(e.entry_date, { day: "2-digit", month: "2-digit", year: "numeric" })} · {catName(e.category_id)}
                     {e.payment_method && ` · ${METHOD_LABEL[e.payment_method]}`}
@@ -211,7 +217,7 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
 
 export function Kpi({ label, value, icon, hint, emphasis }: { label: string; value: number; icon: React.ReactNode; hint: string; emphasis?: "pos" | "neg" }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4 shadow-soft" data-kpi={label}>
+    <div className="min-w-0 py-3" data-kpi={label}>
       <div className="flex items-center justify-between text-sm text-muted-foreground">{label}{icon}</div>
       <p className={cn("mt-2 text-2xl font-semibold tabular-nums", emphasis === "neg" && "text-destructive")}>{money(value)}</p>
       <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
@@ -265,8 +271,9 @@ function EntryDialog({ shopId, timezone, categories, entry, initialType, onClose
 
   const save = useMutation({
     mutationFn: () => {
+      if (parsed === null) throw new Error("Informe um valor válido.");
       const input: EntryInput = {
-        type, description: description.trim(), amount: parsed!, entry_date: date, status,
+        type, description: description.trim(), amount: parsed, entry_date: date, status,
         category_id: categoryId === NONE ? null : categoryId,
         payment_method: method === NONE ? null : (method as PaymentMethod),
         appointment_id: type === "income" && appointmentId !== NONE ? appointmentId : null,
@@ -288,10 +295,10 @@ function EntryDialog({ shopId, timezone, categories, entry, initialType, onClose
         <form id="entry-form" className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (valid) save.mutate(); }}>
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Tipo">
             {(["income", "expense"] as const).map((t) => (
-              <button type="button" key={t} role="radio" aria-checked={type === t} onClick={() => changeType(t)}
+              <Button variant="ghost" type="button" key={t} role="radio" aria-checked={type === t} onClick={() => changeType(t)}
                 className={cn("rounded-lg border px-3 py-2 text-sm font-medium transition-colors", type === t ? (t === "income" ? "border-success bg-success/10 text-success" : "border-destructive bg-destructive/10 text-destructive") : "border-border text-muted-foreground")}>
                 {TYPE_LABEL[t]}
-              </button>
+              </Button>
             ))}
           </div>
 

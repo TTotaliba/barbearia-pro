@@ -15,3 +15,8 @@
 - [x] Pagamento no atendimento (agenda)
 - [x] Meu financeiro (barbeiro)
 - [x] Testes e relatório
+
+# Roadmap — Reformulação visual do Financeiro
+- [ ] Reorganizar visão geral, gráficos e detalhes expansíveis
+- [ ] Simplificar lançamentos, filtros, comissões e relatórios preservando funções
+- [ ] Verificar fluxos autenticados, exportações e telas desktop/celular sem alterar dados existentes

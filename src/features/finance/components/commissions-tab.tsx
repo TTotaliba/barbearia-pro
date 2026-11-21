@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatDateKey, todayKey, zonedParts } from "@/features/booking/model";
 import { commissionsQuery, deleteRule, financeKeys, payCommissions, rulesQuery, saveRule, shopPeopleQuery, type CommissionRow, type CommissionRule } from "../api";
+import { DetailSection, Stat } from "./overview";
 import { METHOD_LABEL, money, parseAmount, type PaymentMethod, type Period } from "../model";
 
 const ANY = "__any";
@@ -34,17 +35,21 @@ export function CommissionsTab({ shopId, period, timezone, readOnly }: { shopId:
 
   return (
     <div className="space-y-8">
-      <RulesEditor shopId={shopId} readOnly={readOnly} />
+      <div className="grid gap-x-8 border-b border-border pb-5 sm:grid-cols-3">
+        <Stat label="Comissões geradas" value={groups.reduce((s, g) => s + g.sumPending + g.sumPaid, 0)} hint="No período selecionado" />
+        <Stat label="Comissões pendentes" value={groups.reduce((s, g) => s + g.sumPending, 0)} hint="Aguardando repasse" />
+        <Stat label="Comissões pagas" value={groups.reduce((s, g) => s + g.sumPaid, 0)} hint="Das geradas no período" />
+      </div>
       <section className="space-y-3">
         <div>
           <h2 className="text-xl font-semibold">Comissões do período</h2>
-          <p className="text-sm text-muted-foreground">Geradas quando o atendimento está concluído e pago. O repasse vira uma despesa só quando é registrado.</p>
+          
         </div>
         {list.isLoading ? <p className="text-sm text-muted-foreground">Carregando…</p> : groups.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Nenhuma comissão neste período.</div>
+          <div className="border-b border-border py-12 text-center text-sm text-muted-foreground">Nenhuma comissão neste período.</div>
         ) : groups.map((g) => (
-          <div key={g.id} className="overflow-hidden rounded-xl border border-border bg-card" data-commission-group={name(g.id)}>
-            <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
+          <div key={g.id} className="overflow-hidden border-b border-border" data-commission-group={name(g.id)}>
+            <div className="flex flex-wrap items-center gap-3 bg-muted/50 px-4 py-4">
               <span className="mr-auto font-semibold">{name(g.id)}</span>
               <span className="text-sm text-muted-foreground">A pagar <b className="text-foreground">{money(g.sumPending)}</b> · Pagas {money(g.sumPaid)}</span>
               {!readOnly && g.pending.length > 0 && (
@@ -55,7 +60,7 @@ export function CommissionsTab({ shopId, period, timezone, readOnly }: { shopId:
               {g.rows.map((c) => {
                 const p = c.appointment ? zonedParts(c.appointment.starts_at, timezone) : null;
                 return (
-                  <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
+                  <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4">
                     <span className="min-w-0 flex-1">
                       {c.appointment?.service_name ?? "Atendimento"} · {c.appointment?.client_name ?? "Cliente"}
                       <span className="block text-xs text-muted-foreground">
@@ -72,6 +77,7 @@ export function CommissionsTab({ shopId, period, timezone, readOnly }: { shopId:
           </div>
         ))}
       </section>
+      <DetailSection title="Regras de comissão"><RulesEditor shopId={shopId} readOnly={readOnly} /></DetailSection>
       {paying && <PayoutDialog shopId={shopId} timezone={timezone} name={name(paying.memberId)} rows={paying.rows} onClose={() => setPaying(null)} />}
     </div>
   );
@@ -145,7 +151,7 @@ function RulesEditor({ shopId, readOnly }: { shopId: string; readOnly: boolean }
         </div>
         {!readOnly && <Button variant="outline" onClick={() => setEditing({ kind: "percent", membership_id: null, service_id: null })}><Plus className="h-4 w-4" /> Nova regra</Button>}
       </div>
-      <ul className="divide-y divide-border rounded-xl border border-border bg-card text-sm" aria-label="Regras de comissão">
+      <ul className="divide-y divide-border border-y border-border text-sm" aria-label="Regras de comissão">
         <li className="flex items-center gap-3 px-4 py-3">
           <span className="flex-1"><b>Regra geral</b><span className="block text-xs text-muted-foreground">Vale quando nenhuma regra específica se aplica</span></span>
           <span className="font-semibold">{general ? ruleText(general) : "Não definida (0)"}</span>
@@ -177,7 +183,10 @@ function RuleDialog({ shopId, rule, people, onClose, onSaved }: {
   const parsed = value.trim() === "0" ? 0 : parseAmount(value);
   const valid = parsed !== null && (kind === "fixed" || parsed <= 100);
   const save = useMutation({
-    mutationFn: () => saveRule(shopId, { id: rule.id, membership_id: member === ANY ? null : member, service_id: service === ANY ? null : service, kind, value: parsed! }),
+    mutationFn: () => {
+      if (parsed === null) throw new Error("Valor inválido.");
+      return saveRule(shopId, { id: rule.id, membership_id: member === ANY ? null : member, service_id: service === ANY ? null : service, kind, value: parsed });
+    },
     onSuccess: () => { toast.success("Regra salva. Vale para os próximos pagamentos."); onSaved(); onClose(); },
     onError: (e: Error) => toast.error(e.message),
   });

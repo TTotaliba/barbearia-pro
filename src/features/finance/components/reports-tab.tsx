@@ -4,10 +4,12 @@ import { FileSpreadsheet, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatDateKey, zonedParts } from "@/features/booking/model";
-import { reportQuery, type FinanceReport } from "../api";
+import { entriesQuery, reportQuery, type FinanceReport } from "../api";
 import { derive, METHOD_LABEL, money, type Period } from "../model";
 import { exportExcel, exportPdf, type Sheet } from "./export";
-import { Table } from "./overview";
+import { DetailSection, Table } from "./overview";
+
+import { FinancialTrend, RevenueBreakdown } from "./charts";
 
 const PAY: Record<string, string> = { none: "Não registrado", pending: "Pendente", paid: "Pago" };
 const COM: Record<string, string> = { pending: "A pagar", paid: "Paga" };
@@ -39,6 +41,7 @@ export function buildSheets(r: FinanceReport, tz: string): Sheet[] {
 
 export function ReportsTab({ shopId, period, label, timezone }: { shopId: string; period: Period; label: string; timezone: string }) {
   const q = useQuery(reportQuery(shopId, period));
+  const entries = useQuery(entriesQuery(shopId, period));
   const [busy, setBusy] = useState<"pdf" | "xlsx" | null>(null);
   if (q.isLoading) return <p className="text-sm text-muted-foreground">Carregando…</p>;
   if (!q.data) return <p className="text-sm text-destructive">Não foi possível carregar o relatório.</p>;
@@ -51,7 +54,7 @@ export function ReportsTab({ shopId, period, label, timezone }: { shopId: string
     finally { setBusy(null); }
   }
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">Período: <span className="font-medium text-foreground">{label}</span></p>
         <div className="flex gap-2">
@@ -59,7 +62,9 @@ export function ReportsTab({ shopId, period, label, timezone }: { shopId: string
           <Button variant="outline" disabled={!!busy} onClick={() => run("xlsx")}><FileSpreadsheet className="h-4 w-4" /> {busy === "xlsx" ? "Gerando…" : "Exportar Excel"}</Button>
         </div>
       </div>
-      {sheets.map((s) => <Table key={s.name} title={s.name} head={s.head} rows={s.rows.map((r) => r.map(String))} />)}
+      <FinancialTrend entries={entries.data ?? []} loading={entries.isLoading} failed={entries.isError} />
+      <RevenueBreakdown report={q.data} />
+      <div>{sheets.map((s, i) => <DetailSection key={s.name} title={s.name} open={i === 0}><Table title={s.name} head={s.head} rows={s.rows.map((r) => r.map(String))} /></DetailSection>)}</div>
     </div>
   );
 }

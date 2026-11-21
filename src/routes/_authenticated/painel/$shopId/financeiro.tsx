@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_authenticated/painel/$shopId/financeiro"
   beforeLoad: ({ context, params }) => {
     if (!context.shopMember.canManageFinance) throw redirect({ to: "/painel/$shopId/agenda", params });
   },
-  head: () => ({ meta: [{ title: "Financeiro — BarberPro" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Financeiro — BarberPro" }, { name: "description", content: "Receitas, despesas, comissões e relatórios financeiros da sua barbearia no BarberPro." }, { property: "og:title", content: "Financeiro — BarberPro" }, { property: "og:description", content: "Acompanhe os resultados e movimentações da sua barbearia." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   loader: ({ context, params }) => context.queryClient.ensureQueryData(shopAgendaContextQuery(params.shopId)),
   component: FinancePage,
 });
@@ -18,11 +18,10 @@ function FinancePage() {
   const { shopMember } = Route.useRouteContext();
   const { data: ctx } = useSuspenseQuery(shopAgendaContextQuery(shopId));
   return (
-    <div className="space-y-6">
+    <div className="finance-workspace space-y-6">
       <div>
-        <p className="text-sm uppercase tracking-widest text-muted-foreground">{shopMember.barbershop.name}</p>
-        <h1 className="mt-1 text-4xl font-semibold">Financeiro</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Receitas e despesas da barbearia. Pagamentos são registrados manualmente, sempre presenciais.</p>
+        <p className="text-sm text-muted-foreground">{shopMember.barbershop.name}</p>
+        <h1 className="mt-2 text-3xl font-semibold">Financeiro</h1>
       </div>
       <FinancePanel shopId={shopId} timezone={ctx.timezone} readOnly={false} />
     </div>
