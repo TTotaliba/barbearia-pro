@@ -124,7 +124,7 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
       <section className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="mr-auto text-xl font-semibold">Lançamentos</h2>
-          <div className="relative min-w-0 flex-1 sm:flex-none">
+          <div className="relative min-w-0 w-full basis-full sm:w-auto sm:basis-auto">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input className="w-full pl-9 sm:w-56" aria-label="Buscar lançamentos" placeholder="Buscar lançamentos" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>

@@ -17,6 +17,6 @@
 - [x] Testes e relatório
 
 # Roadmap — Reformulação visual do Financeiro
-- [ ] Reorganizar visão geral, gráficos e detalhes expansíveis
-- [ ] Simplificar lançamentos, filtros, comissões e relatórios preservando funções
-- [ ] Verificar fluxos autenticados, exportações e telas desktop/celular sem alterar dados existentes
+- [x] Reorganizar visão geral, gráficos e detalhes expansíveis
+- [x] Simplificar lançamentos, filtros, comissões e relatórios preservando funções
+- [x] Verificar fluxos autenticados, exportações e telas desktop/celular sem alterar dados existentes
