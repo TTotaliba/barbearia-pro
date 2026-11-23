@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Link, useMatches, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, Clock, LayoutDashboard, LogOut, Palette, Store, UserRound, Users, Contact, Wallet, HandCoins } from "lucide-react";
@@ -29,6 +31,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   }
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const close = () => setMenuOpen(false);
+  const mLink = "flex min-h-11 items-center gap-3 rounded-md px-3 py-2.5 text-[15px] transition-colors hover:bg-sidebar-accent";
+  const mIcon = "h-4 w-4 shrink-0 opacity-70";
 
   if (bare) return <>{children}</>;
 
@@ -93,6 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </button>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
+        {access?.isPlatformAdmin ? (
         <header className="flex items-center justify-between border-b border-border px-5 py-3 md:hidden">
           <Brand className="text-lg" />
           <div className="flex flex-wrap justify-end gap-3 text-sm">
@@ -119,6 +127,74 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button onClick={signOut}>Sair</button>
           </div>
         </header>
+        ) : (
+          <header className="sticky top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur md:hidden">
+            <Link to="/dashboard" className="min-w-0"><Brand className="text-lg" /></Link>
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger asChild>
+                <button aria-label="Abrir menu" className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-border text-foreground transition-colors hover:bg-muted">
+                  <Menu className="h-5 w-5" />
+                </button>
+              </SheetTrigger>
+              <SheetContent side="right" className="flex w-[86vw] max-w-xs flex-col overflow-y-auto border-l-sidebar-border bg-sidebar p-5 text-sidebar-foreground">
+                <SheetHeader className="text-left">
+                  <SheetTitle className="text-sidebar-foreground"><Brand className="text-lg" /></SheetTitle>
+                </SheetHeader>
+                <nav className="mt-6 flex flex-1 flex-col gap-1">
+                  <Link to="/dashboard" onClick={close} className={mLink} activeProps={activeClass}>
+                    <LayoutDashboard className={mIcon} /> Início
+                  </Link>
+                  {activeShops.map((s) => {
+                    const shopId = s.barbershop.id;
+                    const owner = s.role === "owner";
+                    return (
+                      <div key={shopId} className="mt-4 flex flex-col gap-1 border-t border-sidebar-border pt-4">
+                        <p className="truncate px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-sidebar-primary">{s.barbershop.name}</p>
+                        <Link to="/painel/$shopId/agenda" params={{ shopId }} onClick={close} className={mLink} activeProps={activeClass}>
+                          <CalendarDays className={mIcon} /> {owner ? "Agenda" : "Minha agenda"}
+                        </Link>
+                        <Link to="/painel/$shopId/horarios" params={{ shopId }} onClick={close} className={mLink} activeProps={activeClass}>
+                          <Clock className={mIcon} /> {owner ? "Horários" : "Meus horários"}
+                        </Link>
+                        <Link to="/painel/$shopId/clientes" params={{ shopId }} onClick={close} className={mLink} activeProps={activeClass}>
+                          <Contact className={mIcon} /> Clientes
+                        </Link>
+                        {!owner && (
+                          <Link to="/painel/$shopId/meu-financeiro" params={{ shopId }} onClick={close} className={mLink} activeProps={activeClass}>
+                            <HandCoins className={mIcon} /> Meus ganhos
+                          </Link>
+                        )}
+                        {s.canManageFinance && (
+                          <Link to="/painel/$shopId/financeiro" params={{ shopId }} onClick={close} className={mLink} activeProps={activeClass}>
+                            <Wallet className={mIcon} /> Financeiro
+                          </Link>
+                        )}
+                        {owner && (
+                          <>
+                            <Link to="/painel/$shopId/equipe" params={{ shopId }} onClick={close} className={mLink} activeProps={activeClass}>
+                              <Users className={mIcon} /> Equipe
+                            </Link>
+                            <Link to="/painel/$shopId/site" params={{ shopId }} onClick={close} className={mLink} activeProps={activeClass}>
+                              <Palette className={mIcon} /> Personalização do Site
+                            </Link>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                  <div className="mt-4 border-t border-sidebar-border pt-4">
+                    <Link to="/perfil" onClick={close} className={mLink} activeProps={activeClass}>
+                      <UserRound className={mIcon} /> Meu perfil
+                    </Link>
+                  </div>
+                </nav>
+                <button onClick={() => { close(); void signOut(); }} className={`${mLink} mt-4 w-full`}>
+                  <LogOut className={mIcon} /> Sair
+                </button>
+              </SheetContent>
+            </Sheet>
+          </header>
+        )}
         <main className="mx-auto w-full max-w-5xl flex-1 p-6 md:p-10">{children}</main>
       </div>
     </div>
