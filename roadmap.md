@@ -20,3 +20,10 @@
 - [x] Reorganizar visão geral, gráficos e detalhes expansíveis
 - [x] Simplificar lançamentos, filtros, comissões e relatórios preservando funções
 - [x] Verificar fluxos autenticados, exportações e telas desktop/celular sem alterar dados existentes
+
+# Roadmap — Revisão prioritária de segurança
+- [ ] Auditar RLS, concessões, funções privilegiadas e isolamento entre barbearias
+- [ ] Verificar permissões de Superadmin, Dono e Barbeiro e proteção contra alteração de privilégios
+- [ ] Verificar exposição de chaves e proteção de dados pessoais, agenda e financeiro
+- [ ] Aplicar apenas correções necessárias e não destrutivas
+- [ ] Testar acessos legítimos e tentativas de acesso indevido; registrar pendências de comercialização

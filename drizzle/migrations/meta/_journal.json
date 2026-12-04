@@ -78,6 +78,13 @@
       "when": 1795036138677,
       "tag": "0010_finance_commissions_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796352604537,
+      "tag": "0011_security_tenant_isolation_hardening",
+      "breakpoints": true
     }
   ]
 }

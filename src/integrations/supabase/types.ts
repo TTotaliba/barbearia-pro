@@ -34,7 +34,9 @@ export type Database = {
           starts_at: string
           status: Database["public"]["Enums"]["appointment_status"]
           updated_at: string
+          _can_manage_appointment: boolean | null
         }
+        ComputedFields: "_can_manage_appointment"
         Insert: {
           barber_id: string
           barbershop_id: string
@@ -117,6 +119,7 @@ export type Database = {
           start_time: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           break_end?: string | null
@@ -165,6 +168,7 @@ export type Database = {
           note: string | null
           start_time: string
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           created_at?: string
@@ -208,6 +212,7 @@ export type Database = {
           membership_id: string
           service_id: string
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           membership_id: string
@@ -250,6 +255,7 @@ export type Database = {
           slot_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepts_bookings?: boolean
           barbershop_id: string
@@ -288,20 +294,21 @@ export type Database = {
           logo_url: string | null
           primary_color: string
           secondary_color: string
-          site_content: Json
+          site_content: NonNullable<Json>
           site_draft: Json | null
           site_published_at: string | null
           slot_minutes: number
           timezone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           cancel_policy_hours?: number
           logo_url?: string | null
           primary_color?: string
           secondary_color?: string
-          site_content?: Json
+          site_content?: NonNullable<Json>
           site_draft?: Json | null
           site_published_at?: string | null
           slot_minutes?: number
@@ -314,7 +321,7 @@ export type Database = {
           logo_url?: string | null
           primary_color?: string
           secondary_color?: string
-          site_content?: Json
+          site_content?: NonNullable<Json>
           site_draft?: Json | null
           site_published_at?: string | null
           slot_minutes?: number
@@ -345,6 +352,7 @@ export type Database = {
           updated_at: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -382,6 +390,7 @@ export type Database = {
           opens_at: string | null
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           closed?: boolean
@@ -419,6 +428,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           created_at?: string
@@ -460,6 +470,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           created_at?: string
@@ -526,6 +537,7 @@ export type Database = {
           service_price: number | null
           status: Database["public"]["Enums"]["commission_status"]
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           amount_cents?: number
@@ -615,6 +627,7 @@ export type Database = {
           name: string
           type: Database["public"]["Enums"]["finance_entry_type"]
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           barbershop_id: string
@@ -658,6 +671,7 @@ export type Database = {
           type: Database["public"]["Enums"]["finance_entry_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           appointment_id?: string | null
@@ -726,6 +740,7 @@ export type Database = {
           role: Database["public"]["Enums"]["shop_role"]
           token: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           barbershop_id: string
@@ -770,6 +785,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           barbershop_id: string
@@ -811,6 +827,7 @@ export type Database = {
           method: Database["public"]["Enums"]["payment_method"]
           paid_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           appointment_id: string
@@ -849,6 +866,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           user_id: string
@@ -868,6 +886,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -898,6 +917,7 @@ export type Database = {
           price_cents: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           barbershop_id: string
@@ -939,6 +959,7 @@ export type Database = {
           reason: string | null
           starts_at: string
         }
+        ComputedFields: never
         Insert: {
           barbershop_id: string
           ends_at: string
@@ -979,7 +1000,12 @@ export type Database = {
     Functions: {
       _appointment_public_json: { Args: { _id: string }; Returns: Json }
       _can_manage_appointment: {
-        Args: { a: Database["public"]["Tables"]["appointments"]["Row"] }
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["appointments"]["Row"],
+            Database["public"]["Tables"]["appointments"]["ComputedFields"]
+          >
+        }
         Returns: boolean
       }
       _free_slots: {
@@ -1012,7 +1038,7 @@ export type Database = {
       admin_find_user: { Args: { _email: string }; Returns: string }
       admin_get_barbershop: { Args: { _id: string }; Returns: Json }
       admin_list_barbershops: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           id: string
@@ -1031,12 +1057,16 @@ export type Database = {
       }
       can_manage_finance: { Args: { _shop: string }; Returns: boolean }
       can_manage_shop_folder: { Args: { _folder: string }; Returns: boolean }
-      claim_platform_admin: { Args: never; Returns: boolean }
+      can_read_staff_profile: { Args: { _profile: string }; Returns: boolean }
+      claim_platform_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       finance_report: {
         Args: { _from: string; _shop: string; _to: string }
         Returns: Json
       }
-      gen_booking_code: { Args: never; Returns: string }
+      gen_booking_code: { Args: Record<PropertyKey, never>; Returns: string }
       has_shop_role: {
         Args: {
           _role: Database["public"]["Enums"]["shop_role"]
@@ -1062,7 +1092,7 @@ export type Database = {
         }
         Returns: string
       }
-      platform_has_admin: { Args: never; Returns: boolean }
+      platform_has_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       public_appointment: { Args: { _token: string }; Returns: Json }
       public_available_slots: {
         Args: {
