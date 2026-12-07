@@ -31,12 +31,12 @@ export const shopAgendaContextQuery = (shopId: string) =>
     queryKey: ["agenda-context", shopId],
     queryFn: async () => {
       const [settings, pros] = await Promise.all([
-        supabase.from("barbershop_settings").select("timezone").eq("barbershop_id", shopId).single(),
+        supabase.rpc("shop_timezone", { _shop: shopId }),
         supabase.rpc("shop_professionals", { _shop: shopId }),
       ]);
       if (settings.error) throw settings.error;
       if (pros.error) throw pros.error;
-      return { timezone: settings.data.timezone || "America/Sao_Paulo", professionals: pros.data ?? [] };
+      return { timezone: settings.data || "America/Sao_Paulo", professionals: pros.data ?? [] };
     },
   });
 

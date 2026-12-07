@@ -52,7 +52,8 @@ export const getPublicSite = createServerFn({ method: "GET" })
     const paths = collectImagePaths(content, row.logo_url);
     const urls: Record<string, string> = {};
     if (paths.length) {
-      const { data: signed, error: signErr } = await sb.storage.from("barbershop-logos").createSignedUrls(paths, 60 * 60 * 24);
+      // Short-lived public links limit exposure after a shop is suspended.
+      const { data: signed, error: signErr } = await sb.storage.from("barbershop-logos").createSignedUrls(paths, 5 * 60);
       if (signErr) console.error("[getPublicSite] sign", signErr);
       for (const s of signed ?? []) if (s.path && s.signedUrl) urls[s.path] = s.signedUrl;
     }

@@ -23,7 +23,7 @@ function FinancePage() {
         <p className="text-sm text-muted-foreground">{shopMember.barbershop.name}</p>
         <h1 className="mt-2 text-3xl font-semibold">Financeiro</h1>
       </div>
-      <FinancePanel shopId={shopId} timezone={ctx.timezone} readOnly={false} />
+      <FinancePanel shopId={shopId} timezone={ctx.timezone} readOnly={false} canManageCommissions={shopMember.role === "owner"} />
     </div>
   );
 }

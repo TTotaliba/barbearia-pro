@@ -1138,6 +1138,7 @@ export type Database = {
         }[]
       }
       shop_team: { Args: { _shop: string }; Returns: Json }
+      shop_timezone: { Args: { _shop: string }; Returns: string }
       site_image_paths: { Args: { _c: Json }; Returns: string[] }
       staff_free_slots: {
         Args: { _from: string; _professional: string; _to: string }

@@ -29,7 +29,7 @@ const MODES: { value: PeriodMode; label: string }[] = [
   { value: "custom", label: "Período" }, { value: "all", label: "Tudo" },
 ];
 
-export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; timezone: string; readOnly: boolean }) {
+export function FinancePanel({ shopId, timezone, readOnly, canManageCommissions = false }: { shopId: string; timezone: string; readOnly: boolean; canManageCommissions?: boolean }) {
   const today = todayKey(timezone);
   const [mode, setMode] = useState<PeriodMode>("month");
   const [anchor, setAnchor] = useState(today);
@@ -111,7 +111,7 @@ export function FinancePanel({ shopId, timezone, readOnly }: { shopId: string; t
       </div>
 
       {tab === "overview" && <FinanceOverview shopId={shopId} mode={mode} anchor={anchor} period={period} onEntries={() => setTab("entries")} />}
-      {tab === "commissions" && <CommissionsTab shopId={shopId} period={period} timezone={timezone} readOnly={readOnly} />}
+      {tab === "commissions" && <CommissionsTab shopId={shopId} period={period} timezone={timezone} readOnly={readOnly} canManage={canManageCommissions} />}
       {tab === "reports" && <ReportsTab shopId={shopId} period={period} label={cap(periodLabel(mode, period))} timezone={timezone} />}
       {tab === "entries" && (<>
       <div className="grid gap-x-8 gap-y-3 border-b border-border pb-4 sm:grid-cols-2 lg:grid-cols-4">

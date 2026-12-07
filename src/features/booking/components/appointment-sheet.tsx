@@ -115,7 +115,7 @@ function Details({ shopId, a, professionals, tz, isOwner, onClose }: { shopId: s
         {a.clients?.notes && <Item icon={<span className="h-4 w-4" />} label="Observações">{a.clients.notes}</Item>}
       </dl>
 
-      {a.status === "completed" && <PaymentSection shopId={shopId} appointmentId={a.id} priceCents={a.price_cents} canManage={canFinance} />}
+      {a.status === "completed" && <PaymentSection shopId={shopId} appointmentId={a.id} priceCents={a.price_cents} canManage={canFinance} isOwner={isOwner} />}
 
       {!rescheduling && (
         <div className="grid grid-cols-2 gap-2">

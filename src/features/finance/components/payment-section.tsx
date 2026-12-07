@@ -10,7 +10,7 @@ import { financeKeys, paymentInfoQuery, registerPayment, reversePayment } from "
 import { amountInput, METHOD_LABEL, money, parseAmount, type PaymentMethod } from "../model";
 
 /** Payment block of a completed appointment. Writes are re-checked by the database (finance permission). */
-export function PaymentSection({ shopId, appointmentId, priceCents, canManage }: { shopId: string; appointmentId: string; priceCents: number; canManage: boolean }) {
+export function PaymentSection({ shopId, appointmentId, priceCents, canManage, isOwner }: { shopId: string; appointmentId: string; priceCents: number; canManage: boolean; isOwner: boolean }) {
   const qc = useQueryClient();
   const info = useQuery(paymentInfoQuery(appointmentId));
   const [method, setMethod] = useState<PaymentMethod>("pix");
@@ -40,7 +40,7 @@ export function PaymentSection({ shopId, appointmentId, priceCents, canManage }:
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">{d.payment_status === "pending" ? "Há uma receita pendente para este atendimento." : "Aguardando pagamento."} Confirme quando o cliente pagar.</p>
           <div className="grid grid-cols-2 gap-2">
-            <div className="space-y-1"><Label htmlFor="pay-amount">Valor</Label><Input id="pay-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="pay-amount">Valor</Label><Input id="pay-amount" inputMode="decimal" value={amount} readOnly={!isOwner} onChange={(e) => setAmount(e.target.value)} /></div>
             <div className="space-y-1"><Label>Forma</Label>
               <Select value={method} onValueChange={(v) => setMethod(v as PaymentMethod)}>
                 <SelectTrigger aria-label="Forma de pagamento do atendimento"><SelectValue /></SelectTrigger>

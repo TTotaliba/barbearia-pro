@@ -16,6 +16,10 @@ BEGIN
   END IF;
 END $$;
 
+-- Simulate a finance delegate; the transaction rolls this back with every other write.
+UPDATE public.memberships SET can_manage_finance = true
+WHERE id = 'b244a31d-fb91-4566-9b01-66f63c9f3480';
+
 -- Rule 1: an owner cannot promote a barber or access another tenant.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims', '{"sub":"e205176e-817f-4508-831f-2c29b15f3d0a","role":"authenticated"}', true);
@@ -49,6 +53,9 @@ BEGIN
      OR EXISTS (SELECT 1 FROM public.financial_entries WHERE barbershop_id = '1e027a99-70ae-4381-8d85-7154752b502e') THEN
     RAISE EXCEPTION 'Falha: dono acessou outra barbearia.';
   END IF;
+
+  INSERT INTO public.commission_rules(barbershop_id, membership_id, service_id, kind, value)
+  VALUES ('81753a48-c2c1-4b9a-896f-ad4207a6aafc', 'b244a31d-fb91-4566-9b01-66f63c9f3480', 'b1b62fc1-4db0-41fb-bb91-39cfba69c297', 'percent', 10);
 END $$;
 
 -- Rule 2: a barber sees only their own profile, membership and professional agenda.
@@ -67,6 +74,12 @@ BEGIN
   IF (SELECT count(*) FROM public.shop_professionals('81753a48-c2c1-4b9a-896f-ad4207a6aafc')) <> 1 THEN
     RAISE EXCEPTION 'Falha: agenda profissional do barbeiro não está limitada ao próprio registro.';
   END IF;
+  IF EXISTS (SELECT 1 FROM public.barbershop_settings WHERE barbershop_id = '81753a48-c2c1-4b9a-896f-ad4207a6aafc') THEN
+    RAISE EXCEPTION 'Falha: barbeiro leu rascunho ou configurações reservadas do site.';
+  END IF;
+  IF public.shop_timezone('81753a48-c2c1-4b9a-896f-ad4207a6aafc') IS NULL THEN
+    RAISE EXCEPTION 'Falha: fuso necessário para a agenda foi bloqueado.';
+  END IF;
   IF EXISTS (SELECT 1 FROM public.clients WHERE barbershop_id = '1e027a99-70ae-4381-8d85-7154752b502e')
      OR EXISTS (SELECT 1 FROM public.financial_entries WHERE barbershop_id = '1e027a99-70ae-4381-8d85-7154752b502e') THEN
     RAISE EXCEPTION 'Falha: barbeiro acessou outra barbearia.';
@@ -77,9 +90,51 @@ BEGIN
   IF changed <> 0 THEN
     RAISE EXCEPTION 'Falha: barbeiro alterou a própria permissão financeira.';
   END IF;
+
+  BEGIN
+    INSERT INTO public.commission_rules(barbershop_id, kind, value)
+    VALUES ('81753a48-c2c1-4b9a-896f-ad4207a6aafc', 'percent', 90);
+    RAISE EXCEPTION 'Falha: responsável financeiro criou regra de comissão.';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  BEGIN
+    PERFORM public.pay_commissions('81753a48-c2c1-4b9a-896f-ad4207a6aafc', ARRAY[]::uuid[], 'pix', current_date);
+    RAISE EXCEPTION 'Falha: responsável financeiro executou repasse.';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM NOT LIKE 'Apenas o dono%' THEN RAISE; END IF;
+  END;
+
+  BEGIN
+    PERFORM public.staff_register_payment('fedb71df-54c2-453f-be03-0530b9a0aba0', 'pix', 9999.99, current_date);
+    RAISE EXCEPTION 'Falha: responsável financeiro inflou o pagamento.';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM NOT LIKE 'Apenas o dono pode registrar um valor diferente%' THEN RAISE; END IF;
+  END;
 END $$;
 
--- Rule 3: public booking remains available without exposing tables or internal helpers.
+-- Rule 3: an inflated paid entry cannot increase a percentage commission above the service price.
+RESET ROLE;
+DO $$
+DECLARE v_appointment uuid; v_commission public.commissions;
+BEGIN
+  INSERT INTO public.commission_rules(barbershop_id, kind, value)
+  VALUES ('81753a48-c2c1-4b9a-896f-ad4207a6aafc', 'percent', 10);
+  INSERT INTO public.appointments(barbershop_id, client_id, barber_id, service_id, starts_at, ends_at, status, source)
+  VALUES ('81753a48-c2c1-4b9a-896f-ad4207a6aafc', 'fe2c8208-df27-4939-b1f0-07230824060d',
+    'b244a31d-fb91-4566-9b01-66f63c9f3480', 'b1b62fc1-4db0-41fb-bb91-39cfba69c297',
+    now() + interval '120 days', now() + interval '120 days 30 minutes', 'completed', 'staff')
+  RETURNING id INTO v_appointment;
+  INSERT INTO public.financial_entries(barbershop_id, type, description, amount, entry_date, payment_method, status, appointment_id)
+  VALUES ('81753a48-c2c1-4b9a-896f-ad4207a6aafc', 'income', 'Teste de segurança', 9999.99, current_date, 'pix', 'paid', v_appointment);
+  SELECT * INTO v_commission FROM public.commissions WHERE appointment_id = v_appointment;
+  IF v_commission.base_amount <> 40.00 OR v_commission.amount <> 4.00 THEN
+    RAISE EXCEPTION 'Falha: comissão excedeu a base permitida. Base %, valor %', v_commission.base_amount, v_commission.amount;
+  END IF;
+END $$;
+
+-- Rule 4: public booking remains available without exposing tables or internal helpers.
 RESET ROLE;
 SET LOCAL ROLE anon;
 SELECT set_config('request.jwt.claims', '{}', true);
@@ -100,6 +155,9 @@ BEGIN
   END IF;
   IF has_table_privilege('authenticated', 'public.financial_entries', 'TRUNCATE') THEN
     RAISE EXCEPTION 'Falha: usuário autenticado pode esvaziar o financeiro.';
+  END IF;
+  IF has_function_privilege('authenticated', 'public.claim_platform_admin()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Falha: usuário ainda pode reivindicar o primeiro Superadmin.';
   END IF;
 END $$;
 

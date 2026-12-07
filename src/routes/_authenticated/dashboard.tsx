@@ -1,8 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { CalendarDays, ExternalLink, Hourglass, Palette, ShieldCheck, Store, Users } from "lucide-react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { accessQuery, ROLE_LABEL } from "@/lib/access";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,19 +13,6 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 function Dashboard() {
   const { data: access } = useSuspenseQuery(accessQuery());
-  const qc = useQueryClient();
-  const claim = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await supabase.rpc("claim_platform_admin");
-      if (error) throw error;
-      if (!data) throw new Error("A plataforma já possui um Superadmin.");
-    },
-    onSuccess: () => {
-      toast.success("Você agora é o Superadmin da plataforma.");
-      qc.invalidateQueries({ queryKey: ["access"] });
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
 
   const firstName = access.fullName.split(" ")[0] || access.email;
   const noAccess = !access.isPlatformAdmin && access.shops.length === 0;
@@ -114,16 +99,6 @@ function Dashboard() {
             Sua conta ainda não está vinculada a nenhuma barbearia. Peça ao dono da barbearia (ou ao
             administrador da plataforma) para enviar um convite para {access.email}.
           </p>
-          {!access.platformHasAdmin && (
-            <div className="mt-5 rounded-lg bg-muted p-4">
-              <p className="text-sm">
-                A plataforma ainda não tem um Superadmin. Como primeiro usuário, você pode assumir esse papel.
-              </p>
-              <Button className="mt-3" onClick={() => claim.mutate()} disabled={claim.isPending}>
-                Tornar-me Superadmin
-              </Button>
-            </div>
-          )}
         </section>
       )}
     </div>

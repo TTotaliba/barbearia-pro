@@ -16,7 +16,7 @@ import { METHOD_LABEL, money, parseAmount, type PaymentMethod, type Period } fro
 const ANY = "__any";
 const ruleText = (r: { kind: "percent" | "fixed"; value: number }) => (r.kind === "percent" ? `${String(r.value).replace(".", ",")}%` : money(r.value));
 
-export function CommissionsTab({ shopId, period, timezone, readOnly }: { shopId: string; period: Period; timezone: string; readOnly: boolean }) {
+export function CommissionsTab({ shopId, period, timezone, readOnly, canManage }: { shopId: string; period: Period; timezone: string; readOnly: boolean; canManage: boolean }) {
   const list = useQuery(commissionsQuery(shopId, period));
   const people = useQuery(shopPeopleQuery(shopId));
   const [paying, setPaying] = useState<{ memberId: string; rows: CommissionRow[] } | null>(null);
@@ -52,7 +52,7 @@ export function CommissionsTab({ shopId, period, timezone, readOnly }: { shopId:
             <div className="flex flex-wrap items-center gap-3 bg-muted/50 px-4 py-4">
               <span className="mr-auto font-semibold">{name(g.id)}</span>
               <span className="text-sm text-muted-foreground">A pagar <b className="text-foreground">{money(g.sumPending)}</b> · Pagas {money(g.sumPaid)}</span>
-              {!readOnly && g.pending.length > 0 && (
+              {canManage && g.pending.length > 0 && (
                 <Button size="sm" onClick={() => setPaying({ memberId: g.id, rows: g.pending })}><HandCoins className="h-4 w-4" /> Registrar repasse</Button>
               )}
             </div>
@@ -77,7 +77,7 @@ export function CommissionsTab({ shopId, period, timezone, readOnly }: { shopId:
           </div>
         ))}
       </section>
-      <DetailSection title="Regras de comissão"><RulesEditor shopId={shopId} readOnly={readOnly} /></DetailSection>
+      <DetailSection title="Regras de comissão"><RulesEditor shopId={shopId} readOnly={readOnly || !canManage} /></DetailSection>
       {paying && <PayoutDialog shopId={shopId} timezone={timezone} name={name(paying.memberId)} rows={paying.rows} onClose={() => setPaying(null)} />}
     </div>
   );

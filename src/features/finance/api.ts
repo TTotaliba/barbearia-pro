@@ -194,7 +194,7 @@ export const shopPeopleQuery = (shopId: string) =>
     queryKey: [...financeKeys.all(shopId), "people"],
     queryFn: async () => {
       const [team, services] = await Promise.all([
-        supabase.rpc("shop_team", { _shop: shopId }),
+        supabase.rpc("shop_professionals", { _shop: shopId }),
         supabase.from("services").select("id, name, active").eq("barbershop_id", shopId).order("name"),
       ]);
       if (services.error) throw services.error;

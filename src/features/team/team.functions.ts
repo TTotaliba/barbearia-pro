@@ -59,10 +59,6 @@ export const inviteBarber = createServerFn({ method: "POST" })
         if (error) throw new Error("Não foi possível reativar o barbeiro.");
         return { invited: false, reactivated: true, email: data.email };
       }
-      const { data: profile } = await supabaseAdmin.from("profiles").select("full_name").eq("id", barberId).maybeSingle();
-      if (profile && !profile.full_name.trim()) {
-        await supabaseAdmin.from("profiles").update({ full_name: data.name }).eq("id", barberId);
-      }
     } else {
       const { data: inv, error: invErr } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
         data: { full_name: data.name },
