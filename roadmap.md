@@ -22,8 +22,10 @@
 - [x] Verificar fluxos autenticados, exportações e telas desktop/celular sem alterar dados existentes
 
 # Roadmap — Revisão prioritária de segurança
-- [ ] Auditar RLS, concessões, funções privilegiadas e isolamento entre barbearias
-- [ ] Verificar permissões de Superadmin, Dono e Barbeiro e proteção contra alteração de privilégios
-- [ ] Verificar exposição de chaves e proteção de dados pessoais, agenda e financeiro
-- [ ] Aplicar apenas correções necessárias e não destrutivas
-- [ ] Testar acessos legítimos e tentativas de acesso indevido; registrar pendências de comercialização
+- [x] Auditar RLS, concessões, funções privilegiadas e isolamento entre barbearias
+- [x] Verificar permissões de Superadmin, Dono e Barbeiro e proteção contra alteração de privilégios
+- [x] Verificar exposição de chaves e proteção de dados pessoais, agenda e financeiro
+- [x] Aplicar apenas correções necessárias e não destrutivas
+- [x] Testar acessos legítimos e tentativas de acesso indevido; registrar pendências de comercialização
+
+Pendências para uma etapa específica antes da comercialização: verificação de identidade/telefone e proteção contra abuso no agendamento público; cotas e monitoramento de convites; origem de redirecionamento validada no servidor; revogação imediata de links de imagens ao suspender uma loja (validade pública já reduzida para 5 minutos).

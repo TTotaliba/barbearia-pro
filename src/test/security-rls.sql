@@ -48,6 +48,14 @@ BEGIN
     RAISE EXCEPTION 'Falha: gestão legítima da equipe foi bloqueada.';
   END IF;
 
+  UPDATE public.memberships SET active = false
+  WHERE id = 'b244a31d-fb91-4566-9b01-66f63c9f3480';
+  IF EXISTS (SELECT 1 FROM public.profiles WHERE id = '2eae8485-eb8e-49b3-855e-b08f1f52626e') THEN
+    RAISE EXCEPTION 'Falha: perfil de membro desativado continua visível.';
+  END IF;
+  UPDATE public.memberships SET active = true
+  WHERE id = 'b244a31d-fb91-4566-9b01-66f63c9f3480';
+
   IF EXISTS (SELECT 1 FROM public.memberships WHERE barbershop_id = '1e027a99-70ae-4381-8d85-7154752b502e')
      OR EXISTS (SELECT 1 FROM public.appointments WHERE barbershop_id = '1e027a99-70ae-4381-8d85-7154752b502e')
      OR EXISTS (SELECT 1 FROM public.financial_entries WHERE barbershop_id = '1e027a99-70ae-4381-8d85-7154752b502e') THEN
