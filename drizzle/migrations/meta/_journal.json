@@ -92,6 +92,13 @@
       "when": 1796622654539,
       "tag": "0012_security_roles_drafts_commissions",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797443552482,
+      "tag": "0013_protect_public_booking_client_identity",
+      "breakpoints": true
     }
   ]
 }

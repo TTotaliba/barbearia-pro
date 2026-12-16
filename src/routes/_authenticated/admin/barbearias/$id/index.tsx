@@ -33,7 +33,7 @@ function ShopDetail() {
   const toggle = useStatusToggle();
   const resend = useServerFn(resendOwnerInvite);
   const resendMutation = useMutation({
-    mutationFn: (userId: string) => resend({ data: { barbershopId: id, userId, origin: window.location.origin } }),
+    mutationFn: (userId: string) => resend({ data: { barbershopId: id, userId } }),
     onSuccess: (r) => toast.success(`Convite reenviado para ${r.email}.`),
     onError: (e: Error) => toast.error(e.message),
   });

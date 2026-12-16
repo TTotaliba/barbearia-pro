@@ -1,9 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createBarbershopSchema } from "./schemas";
+import { passwordSetupRedirect } from "./redirects";
 
 const originSchema = z
   .string()
@@ -87,7 +89,7 @@ export const createBarbershop = createServerFn({ method: "POST" })
 export const resendOwnerInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) =>
-    z.object({ barbershopId: z.string().uuid(), userId: z.string().uuid(), origin: originSchema }).parse(input),
+    z.object({ barbershopId: z.string().uuid(), userId: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -108,7 +110,7 @@ export const resendOwnerInvite = createServerFn({ method: "POST" })
     if (u.user.last_sign_in_at) throw new Error("O proprietário já ativou a conta.");
 
     const { error: invErr } = await supabaseAdmin.auth.admin.inviteUserByEmail(u.user.email, {
-      redirectTo: `${data.origin}/definir-senha`,
+      redirectTo: passwordSetupRedirect(getRequest().url),
     });
     if (invErr) throw new Error(`Não foi possível reenviar o convite: ${invErr.message}`);
     return { email: u.user.email };

@@ -169,6 +169,65 @@ BEGIN
   END IF;
 END $$;
 
+-- Rule 5: public bookings never attach to an existing client or disclose a phone-based booking count.
+RESET ROLE;
+SELECT set_config('test.original_client', id::text, true)
+FROM public.clients
+WHERE barbershop_id = '81753a48-c2c1-4b9a-896f-ad4207a6aafc' AND phone = '11990000001'
+ORDER BY created_at LIMIT 1;
+SELECT set_config('test.original_appointments', count(*)::text, true)
+FROM public.appointments WHERE client_id = current_setting('test.original_client')::uuid;
+
+SET LOCAL ROLE anon;
+SELECT set_config('request.jwt.claims', '{}', true);
+DO $$
+DECLARE
+  v_service uuid;
+  v_slot timestamptz;
+  v_result jsonb;
+BEGIN
+  SELECT (service->>'id')::uuid INTO v_service
+  FROM jsonb_array_elements(public.public_booking_options('barbearia-teste-centro')->'services') AS service
+  LIMIT 1;
+
+  SELECT slot_start INTO v_slot
+  FROM public.public_available_slots('barbearia-teste-centro', NULL, current_date, current_date + 45)
+  WHERE slot_start > now() ORDER BY slot_start LIMIT 1;
+  IF v_service IS NULL OR v_slot IS NULL THEN RAISE EXCEPTION 'Fixture de agendamento público indisponível.'; END IF;
+
+  v_result := public.public_book_appointment(
+    'barbearia-teste-centro', v_service, NULL, v_slot, 'Teste SQL Seguranca Identidade', '11990000001'
+  );
+  PERFORM set_config('test.identity_token', v_result->>'token', true);
+
+  FOR i IN 1..4 LOOP
+    SELECT slot_start INTO v_slot
+    FROM public.public_available_slots('barbearia-teste-centro', NULL, current_date, current_date + 45)
+    WHERE slot_start > now() ORDER BY slot_start LIMIT 1;
+    v_result := public.public_book_appointment(
+      'barbearia-teste-centro', v_service, NULL, v_slot, 'Teste SQL Seguranca Repeticao', '11987654321'
+    );
+  END LOOP;
+END $$;
+
+RESET ROLE;
+DO $$
+DECLARE v_new_client uuid;
+BEGIN
+  SELECT client_id INTO v_new_client FROM public.appointments
+  WHERE public_token = current_setting('test.identity_token')::uuid;
+  IF v_new_client IS NULL OR v_new_client = current_setting('test.original_client')::uuid THEN
+    RAISE EXCEPTION 'Falha: reserva pública foi associada ao cliente existente.';
+  END IF;
+  IF (SELECT count(*) FROM public.appointments WHERE client_id = current_setting('test.original_client')::uuid)
+     <> current_setting('test.original_appointments')::integer THEN
+    RAISE EXCEPTION 'Falha: histórico do cliente existente foi alterado.';
+  END IF;
+  IF (SELECT count(*) FROM public.clients WHERE name = 'Teste SQL Seguranca Repeticao' AND phone = '11987654321') <> 4 THEN
+    RAISE EXCEPTION 'Falha: telefone não verificado continua sendo usado como identidade ou limite.';
+  END IF;
+END $$;
+
 RESET ROLE;
 SELECT 'Todos os testes de isolamento passaram; nenhuma alteração foi mantida.' AS security_test_result;
 ROLLBACK;

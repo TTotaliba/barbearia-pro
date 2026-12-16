@@ -28,4 +28,11 @@
 - [x] Aplicar apenas correções necessárias e não destrutivas
 - [x] Testar acessos legítimos e tentativas de acesso indevido; registrar pendências de comercialização
 
-Pendências para uma etapa específica antes da comercialização: verificação de identidade/telefone e proteção contra abuso no agendamento público; cotas e monitoramento de convites; origem de redirecionamento validada no servidor; revogação imediata de links de imagens ao suspender uma loja (validade pública já reduzida para 5 minutos).
+# Roadmap — Correções de segurança selecionadas
+- [x] Impedir associação de reservas públicas a clientes existentes pelo telefone
+- [x] Remover consulta pública de quantidade de agendamentos e limite baseado em telefone não verificado
+- [x] Validar no servidor a origem do link de reenvio de convite
+- [x] Confirmar validade de 5 minutos dos links públicos de imagens
+- [x] Testar reservas, redirecionamento e limpeza dos dados de teste
+
+Pendências para uma etapa específica antes da comercialização: proteção contra abuso no agendamento público; cotas e monitoramento de convites; revogação imediata de links de imagens ao suspender uma loja (validade pública já reduzida para 5 minutos).
