@@ -14,6 +14,7 @@ import {
   type AppointmentStatus,
 } from "@/features/booking/model";
 import { AppointmentSheet } from "@/features/booking/components/appointment-sheet";
+import { AgendaAssistant } from "@/features/booking/components/agenda-assistant";
 import { STATUS_BAR, StatusBadge } from "@/features/booking/components/status-badge";
 import { brl } from "@/features/site/model";
 
@@ -121,6 +122,8 @@ function AgendaPage() {
           </Link>
         </Button>
       </div>
+
+      {isOwner && <AgendaAssistant shopId={shopId} today={today} />}
 
       {/* indicators */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">

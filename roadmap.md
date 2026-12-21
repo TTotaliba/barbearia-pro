@@ -36,3 +36,10 @@
 - [x] Testar reservas, redirecionamento e limpeza dos dados de teste
 
 Pendências para uma etapa específica antes da comercialização: proteção contra abuso no agendamento público; cotas e monitoramento de convites; revogação imediata de links de imagens ao suspender uma loja (validade pública já reduzida para 5 minutos).
+
+# Roadmap — Sugestões de agenda com IA
+- [x] Análise autenticada exclusiva do dono, dados reais sob RLS e sem identificação de clientes
+- [x] Formulário e sugestões dentro da agenda, sem alterações automáticas
+- [x] Testes de regras, acesso, resposta do modelo e verificação da aplicação
+
+Verificação desta etapa: testes automatizados do formulário e servidor; resposta real do AI Gateway com dados fictícios; navegador e recusa no servidor com sessão real de Barbeiro. O fluxo do Dono não foi exercitado no navegador, pois a sessão disponível é de Barbeiro.
