@@ -25,7 +25,7 @@ function Dashboard() {
       </div>
 
       {access.isPlatformAdmin && (
-        <section className="rounded-xl bg-ink p-6 text-primary-foreground shadow-soft">
+        <section className="rounded-xl border border-primary/30 bg-ink p-6 text-foreground shadow-soft">
           <div className="flex items-center gap-3">
             <ShieldCheck className="h-5 w-5 text-accent" />
             <h2 className="text-xl font-semibold">Acesso Superadmin</h2>

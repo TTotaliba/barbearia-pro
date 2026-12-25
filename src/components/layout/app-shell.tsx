@@ -41,7 +41,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="hidden w-64 shrink-0 flex-col bg-sidebar p-5 text-sidebar-foreground md:flex">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar p-5 text-sidebar-foreground md:flex">
         <Brand />
         <nav className="mt-10 flex flex-1 flex-col gap-1">
           <Link to="/dashboard" className={linkClass} activeProps={activeClass}>
@@ -195,7 +195,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Sheet>
           </header>
         )}
-        <main className="mx-auto w-full max-w-5xl flex-1 p-6 md:p-10">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 p-5 md:p-8">{children}</main>
       </div>
     </div>
   );

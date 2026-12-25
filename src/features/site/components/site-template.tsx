@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUpRight, Clock, Mail, MapPin, Menu, MessageCircle, Phon
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { formatPhone, whatsappLink } from "@/features/barbershops/schemas";
+import { PhotoWord, posterLines } from "@/components/layout/photo-word";
 import { cn } from "@/lib/utils";
 import heroDefault from "@/assets/site/hero-default.jpg";
 import aboutDefault from "@/assets/site/about-default.jpg";
@@ -155,7 +156,7 @@ export function SiteTemplate({ site }: { site: SiteData }) {
           src={site.heroUrl ?? heroDefault}
           alt=""
           fetchPriority="high"
-          className="absolute inset-0 -z-20 h-full w-full animate-kenburns object-cover"
+          className="absolute inset-0 -z-20 h-full w-full animate-kenburns object-cover opacity-60"
         />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[var(--shop-secondary)] via-[color-mix(in_oklab,var(--shop-secondary)_55%,transparent)] to-[color-mix(in_oklab,var(--shop-secondary)_30%,transparent)]" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[color-mix(in_oklab,var(--shop-secondary)_85%,transparent)] via-transparent to-transparent" />
@@ -164,10 +165,15 @@ export function SiteTemplate({ site }: { site: SiteData }) {
           <div className="animate-rise" style={{ "--rise-delay": "100ms" } as CSSProperties}>
             <Eyebrow className="text-[var(--shop-primary)]">Barbearia</Eyebrow>
           </div>
-          <h1 className="mt-6 max-w-5xl animate-rise font-display text-[clamp(3rem,10vw,8.5rem)] font-semibold leading-[0.9] tracking-[-0.035em]" style={{ "--rise-delay": "250ms" } as CSSProperties}>
-            {site.name}
+          <h1 className="mt-6 max-w-4xl animate-rise" style={{ "--rise-delay": "250ms" } as CSSProperties}>
+            {/* Photo lettering needs a dark backdrop; light shop colors get plain text. */}
+            {readableForeground(site.secondaryColor) === "light" ? (
+              <PhotoWord even lines={posterLines(site.name)} image={site.heroUrl ?? heroDefault} />
+            ) : (
+              <span className="font-display text-[clamp(3rem,10vw,8rem)] leading-[0.95]">{site.name}</span>
+            )}
           </h1>
-          <p className="mt-6 max-w-xl animate-rise font-display text-xl italic opacity-85 md:text-2xl" style={{ "--rise-delay": "450ms" } as CSSProperties}>
+          <p className="mt-6 max-w-xl animate-rise font-display text-xl opacity-85 md:text-2xl" style={{ "--rise-delay": "450ms" } as CSSProperties}>
             {site.tagline}
           </p>
           <div className="mt-10 flex animate-rise flex-wrap gap-3" style={{ "--rise-delay": "600ms" } as CSSProperties}>
@@ -200,7 +206,7 @@ export function SiteTemplate({ site }: { site: SiteData }) {
       {/* ---------- Services marquee ---------- */}
       {site.services.length > 0 && (
         <div aria-hidden className="overflow-hidden bg-[var(--shop-primary)] py-4 text-[var(--shop-primary-fg)]">
-          <div className="flex w-max animate-marquee gap-10 whitespace-nowrap font-display text-2xl italic">
+          <div className="flex w-max animate-marquee gap-10 whitespace-nowrap font-display text-2xl">
             {[0, 1].map((k) => (
               <div key={k} className="flex gap-10">
                 {Array.from({ length: Math.max(2, Math.ceil(8 / site.services.length)) }).flatMap((_, r) =>
@@ -217,20 +223,20 @@ export function SiteTemplate({ site }: { site: SiteData }) {
       )}
 
       {/* ---------- About ---------- */}
-      <section id="sobre" className="scroll-mt-20 bg-site-cream py-24 text-site-ink md:py-36">
+      <section id="sobre" className="scroll-mt-20 border-t border-site-cream/10 bg-site-ink py-24 md:py-32">
         <div className="mx-auto grid max-w-7xl items-center gap-16 px-5 md:grid-cols-12 md:px-10">
           <Reveal className="relative md:col-span-5">
-            <div className="absolute -bottom-5 -left-5 h-full w-full border border-site-wood/50" />
+            <div className="absolute -bottom-5 -left-5 h-full w-full border border-[var(--shop-primary)]/40" />
             <img src={site.aboutUrl ?? aboutDefault} alt={`Ambiente da ${site.name}`} loading="lazy" className="relative aspect-[4/5] w-full object-cover shadow-site" />
             <div className="absolute -right-4 top-10 hidden bg-site-ink px-6 py-5 text-site-cream shadow-site md:block">
               <Scissors className="h-5 w-5 text-[var(--shop-primary)]" />
-              <p className="mt-2 font-display text-lg italic">Feito à mão</p>
+              <p className="mt-2 font-display text-lg">Feito à mão</p>
             </div>
           </Reveal>
           <Reveal delay={150} className="md:col-span-6 md:col-start-7">
-            <Eyebrow className="text-site-wood">Sobre nós</Eyebrow>
-            <h2 className="mt-6 font-display text-4xl font-semibold leading-[1.05] md:text-6xl">{site.aboutTitle}</h2>
-            <div className="mt-8 space-y-5 text-lg leading-relaxed text-site-ink/75">
+            <Eyebrow className="text-[var(--shop-primary)]">Sobre nós</Eyebrow>
+            <h2 className="mt-6 font-display text-4xl font-light leading-[1.05] md:text-6xl">{site.aboutTitle}</h2>
+            <div className="mt-8 space-y-5 text-lg leading-relaxed text-site-cream/75">
               {aboutParagraphs.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
@@ -238,7 +244,7 @@ export function SiteTemplate({ site }: { site: SiteData }) {
             <div className="mt-10 flex flex-wrap items-center gap-6">
               <BookingButton shop={site} />
               {site.address && (
-                <span className="flex items-center gap-2 text-sm text-site-ink/60">
+                <span className="flex items-center gap-2 text-sm text-site-cream/60">
                   <MapPin className="h-4 w-4" /> {site.address}
                 </span>
               )}
@@ -249,18 +255,18 @@ export function SiteTemplate({ site }: { site: SiteData }) {
 
       {/* ---------- Highlights ---------- */}
       {site.highlights.length > 0 && (
-        <section className="bg-site-beige py-24 text-site-ink md:py-28">
+        <section className="border-t border-site-cream/10 bg-site-graphite py-24 md:py-28">
           <div className="mx-auto max-w-7xl px-5 md:px-10">
             <Reveal>
-              <Eyebrow className="text-site-wood">Diferenciais</Eyebrow>
-              <h2 className="mt-5 max-w-2xl font-display text-4xl font-semibold md:text-5xl">Por que escolher a {site.name}</h2>
+              <Eyebrow className="text-[var(--shop-primary)]">Diferenciais</Eyebrow>
+              <h2 className="mt-5 max-w-2xl font-display text-4xl font-light md:text-5xl">Por que escolher a {site.name}</h2>
             </Reveal>
-            <div className="mt-14 grid gap-px bg-site-wood/25 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-14 grid gap-px bg-site-cream/10 sm:grid-cols-2 lg:grid-cols-3">
               {site.highlights.map((h, i) => (
-                <Reveal key={i} delay={i * 90} className="bg-site-beige p-8 transition-colors duration-500 hover:bg-site-cream">
-                  <span className="font-display text-5xl italic text-site-wood/70">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="mt-6 font-display text-2xl font-semibold">{h.title}</h3>
-                  {h.text && <p className="mt-3 leading-relaxed text-site-ink/70">{h.text}</p>}
+                <Reveal key={i} delay={i * 90} className="bg-site-ink p-8 transition-colors duration-500 hover:bg-site-espresso">
+                  <span className="font-display text-5xl text-[var(--shop-primary)]">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="mt-6 font-display text-2xl font-light">{h.title}</h3>
+                  {h.text && <p className="mt-3 leading-relaxed text-site-cream/70">{h.text}</p>}
                 </Reveal>
               ))}
             </div>
@@ -275,7 +281,7 @@ export function SiteTemplate({ site }: { site: SiteData }) {
           <Reveal className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <Eyebrow className="text-[var(--shop-primary)]">Serviços & valores</Eyebrow>
-              <h2 className="mt-5 font-display text-4xl font-semibold md:text-6xl">Nosso menu</h2>
+              <h2 className="mt-5 font-display text-4xl font-light md:text-6xl">Nosso menu</h2>
             </div>
             <BookingButton shop={site} variant="outline" className="text-site-cream" />
           </Reveal>
@@ -307,7 +313,7 @@ export function SiteTemplate({ site }: { site: SiteData }) {
           <div className="mx-auto max-w-7xl px-5 md:px-10">
             <Reveal>
               <Eyebrow className="text-[var(--shop-primary)]">Equipe</Eyebrow>
-              <h2 className="mt-5 font-display text-4xl font-semibold md:text-6xl">Mestres da tesoura</h2>
+              <h2 className="mt-5 font-display text-4xl font-light md:text-6xl">Mestres da tesoura</h2>
             </Reveal>
             <div
               className={cn(
@@ -340,20 +346,20 @@ export function SiteTemplate({ site }: { site: SiteData }) {
 
       {/* ---------- Gallery ---------- */}
       {site.gallery.length > 0 && (
-        <section id="galeria" className="scroll-mt-20 bg-site-cream py-24 text-site-ink md:py-36">
+        <section id="galeria" className="scroll-mt-20 border-t border-site-cream/10 bg-site-ink py-24 md:py-32">
           <div className="mx-auto max-w-7xl px-5 md:px-10">
             <Reveal className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <Eyebrow className="text-site-wood">Galeria</Eyebrow>
-                <h2 className="mt-5 font-display text-4xl font-semibold md:text-6xl">Nosso trabalho</h2>
+                <Eyebrow className="text-[var(--shop-primary)]">Galeria</Eyebrow>
+                <h2 className="mt-5 font-display text-4xl font-light md:text-6xl">Cortes que falam por si</h2>
               </div>
-              <p className="max-w-sm text-site-ink/60">Toque em uma foto para ampliar.</p>
+              <p className="max-w-sm text-site-cream/60">Toque em uma foto para ampliar.</p>
             </Reveal>
-            <div className="mt-14 columns-2 gap-3 md:columns-3 md:gap-5">
+            <div className="mt-14 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
               {site.gallery.map((g, i) => (
-                <Reveal key={g.id} delay={(i % 3) * 90} className="mb-3 break-inside-avoid md:mb-5">
+                <Reveal key={g.id} delay={(i % 3) * 90} className="min-w-0">
                   <button onClick={() => setLightbox(i)} className="group relative block w-full overflow-hidden" aria-label={g.caption || `Ampliar foto ${i + 1}`}>
-                    <img src={g.url} alt={g.caption || `Foto ${i + 1} da ${site.name}`} loading="lazy" className="w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <img src={g.url} alt={g.caption || `Foto ${i + 1} da ${site.name}`} loading="lazy" className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                     {g.caption && (
                       <span className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-site-ink/90 to-transparent p-4 text-left text-sm text-site-cream transition-transform duration-500 group-hover:translate-y-0">
                         {g.caption}
@@ -384,18 +390,18 @@ export function SiteTemplate({ site }: { site: SiteData }) {
         <div className="absolute inset-0 -z-10 bg-site-ink/80" />
         <Reveal className="mx-auto max-w-3xl px-5">
           <Scissors className="mx-auto h-6 w-6 text-[var(--shop-primary)]" />
-          <h2 className="mt-6 font-display text-4xl font-semibold leading-tight md:text-6xl">Seu próximo corte começa aqui.</h2>
+          <h2 className="mt-6 font-display text-4xl font-light leading-tight md:text-6xl">Seu próximo corte começa aqui.</h2>
           <p className="mx-auto mt-5 max-w-md text-site-cream/70">Reserve seu horário e venha viver a experiência {site.name}.</p>
           <BookingButton shop={site} className="mt-10" />
         </Reveal>
       </section>
 
       {/* ---------- Location & contact ---------- */}
-      <section id="contato" className="scroll-mt-20 bg-site-beige py-24 text-site-ink md:py-32">
+      <section id="contato" className="scroll-mt-20 border-t border-site-cream/10 bg-site-graphite py-24 md:py-32">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 md:px-10 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
-            <Eyebrow className="text-site-wood">Localização</Eyebrow>
-            <h2 className="mt-5 font-display text-4xl font-semibold md:text-5xl">Venha nos visitar</h2>
+            <Eyebrow className="text-[var(--shop-primary)]">Localização</Eyebrow>
+            <h2 className="mt-5 font-display text-4xl font-light md:text-5xl">Venha nos visitar</h2>
             <div className="mt-10 overflow-hidden bg-site-ink shadow-site">
               {mapsQuery ? (
                 <iframe
@@ -410,48 +416,48 @@ export function SiteTemplate({ site }: { site: SiteData }) {
               )}
             </div>
             {mapsQuery && (
-              <a href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-site-wood hover:text-site-ink">
+              <a href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-[var(--shop-primary)] hover:text-site-cream">
                 Como chegar <ArrowUpRight className="h-4 w-4" />
               </a>
             )}
           </Reveal>
 
           <Reveal delay={150} className="space-y-8 lg:col-span-5 lg:pt-24">
-            <div className="bg-site-cream p-8 shadow-site">
-              <h3 className="font-display text-2xl font-semibold">Contato</h3>
+            <div className="border border-site-cream/10 bg-site-ink p-8">
+              <h3 className="font-display text-2xl font-light">Contato</h3>
               <ul className="mt-6 space-y-4 text-sm">
                 {site.address && (
-                  <li className="flex gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-site-wood" /> {site.address}</li>
+                  <li className="flex gap-3"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--shop-primary)]" /> {site.address}</li>
                 )}
                 {site.whatsapp && (
                   <li>
-                    <a href={whatsappLink(site.whatsapp)} target="_blank" rel="noreferrer" className="flex gap-3 hover:text-site-wood">
-                      <MessageCircle className="h-4 w-4 shrink-0 text-site-wood" /> WhatsApp {formatPhone(site.whatsapp)}
+                    <a href={whatsappLink(site.whatsapp)} target="_blank" rel="noreferrer" className="flex gap-3 hover:text-[var(--shop-primary)]">
+                      <MessageCircle className="h-4 w-4 shrink-0 text-[var(--shop-primary)]" /> WhatsApp {formatPhone(site.whatsapp)}
                     </a>
                   </li>
                 )}
                 {site.phone && (
                   <li>
-                    <a href={`tel:+55${site.phone.length > 11 ? site.phone.slice(2) : site.phone}`} className="flex gap-3 hover:text-site-wood">
-                      <Phone className="h-4 w-4 shrink-0 text-site-wood" /> {formatPhone(site.phone)}
+                    <a href={`tel:+55${site.phone.length > 11 ? site.phone.slice(2) : site.phone}`} className="flex gap-3 hover:text-[var(--shop-primary)]">
+                      <Phone className="h-4 w-4 shrink-0 text-[var(--shop-primary)]" /> {formatPhone(site.phone)}
                     </a>
                   </li>
                 )}
                 {site.email && (
                   <li>
-                    <a href={`mailto:${site.email}`} className="flex gap-3 break-all hover:text-site-wood">
-                      <Mail className="h-4 w-4 shrink-0 text-site-wood" /> {site.email}
+                    <a href={`mailto:${site.email}`} className="flex gap-3 break-all hover:text-[var(--shop-primary)]">
+                      <Mail className="h-4 w-4 shrink-0 text-[var(--shop-primary)]" /> {site.email}
                     </a>
                   </li>
                 )}
                 {!site.address && !site.whatsapp && !site.phone && !site.email && (
-                  <li className="text-site-ink/60">Informações de contato em breve.</li>
+                  <li className="text-site-cream/60">Informações de contato em breve.</li>
                 )}
               </ul>
               {site.social.length > 0 && (
-                <div className="mt-6 flex gap-2 border-t border-site-wood/20 pt-6">
+                <div className="mt-6 flex gap-2 border-t border-site-cream/10 pt-6">
                   {site.social.map((s) => (
-                    <a key={s.network} href={s.url} target="_blank" rel="noreferrer" aria-label={SOCIAL_LABEL[s.network]} className="grid h-10 w-10 place-items-center bg-site-ink text-site-cream transition-colors hover:bg-[var(--shop-primary)] hover:text-[var(--shop-primary-fg)]">
+                    <a key={s.network} href={s.url} target="_blank" rel="noreferrer" aria-label={SOCIAL_LABEL[s.network]} className="grid h-10 w-10 place-items-center bg-site-graphite text-site-cream transition-colors hover:bg-[var(--shop-primary)] hover:text-[var(--shop-primary-fg)]">
                       <SocialIcon network={s.network} />
                     </a>
                   ))}
@@ -461,7 +467,7 @@ export function SiteTemplate({ site }: { site: SiteData }) {
 
             {site.hours.length > 0 && (
               <div className="bg-site-ink p-8 text-site-cream shadow-site">
-                <h3 className="flex items-center gap-2 font-display text-2xl font-semibold">
+                <h3 className="flex items-center gap-2 font-display text-2xl font-light">
                   <Clock className="h-5 w-5 text-[var(--shop-primary)]" /> Horários
                 </h3>
                 <dl className="mt-6 divide-y divide-site-cream/10 text-sm">
@@ -492,7 +498,7 @@ export function SiteTemplate({ site }: { site: SiteData }) {
               )}
               <span className="font-display text-2xl font-semibold">{site.name}</span>
             </div>
-            <p className="mt-5 max-w-sm font-display text-lg italic text-site-cream/60">{site.tagline}</p>
+            <p className="mt-5 max-w-sm font-display text-lg text-site-cream/60">{site.tagline}</p>
           </div>
           <div className="md:col-span-3">
             <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[var(--shop-primary)]">Navegação</p>

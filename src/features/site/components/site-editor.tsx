@@ -205,7 +205,7 @@ export function SiteEditor({ data }: { data: SiteEditorData }) {
             <h1 className="text-2xl font-semibold md:text-3xl">Personalização do Site</h1>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               {pending ? (
-                <Badge variant="secondary" className="bg-accent/20 text-accent-foreground">
+                <Badge variant="secondary" className="bg-accent/20 text-accent">
                   {isDirty ? "Alterações não salvas" : "Rascunho não publicado"}
                 </Badge>
               ) : (

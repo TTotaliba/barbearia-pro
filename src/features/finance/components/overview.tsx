@@ -12,9 +12,9 @@ export function Stat({ label, value, hint, delta, invert, format = "money", tone
 }) {
   const good = delta == null ? null : invert ? delta < 0 : delta > 0;
   return (
-    <div className="min-w-0 py-3" data-kpi={label}>
+    <div className="min-w-0 rounded-lg border border-border bg-card p-5" data-kpi={label}>
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className={cn("mt-2 break-words text-2xl font-semibold tabular-nums", tone === "neg" && "text-destructive")}>{format === "money" ? money(value) : value}</p>
+      <p className={cn("mt-2 break-words font-display text-3xl font-light tabular-nums", tone === "neg" && "text-destructive")}>{format === "money" ? money(value) : value}</p>
       <div className="mt-2 flex min-h-4 flex-wrap items-center gap-2 text-xs text-muted-foreground">
         {delta != null && <span className={cn("font-medium", good ? "text-success" : "text-destructive")}>{delta > 0 ? "+" : ""}{delta}%</span>}
         {hint && <span>{hint}</span>}
@@ -44,16 +44,16 @@ export function FinanceOverview({ shopId, mode, anchor, period, onEntries }: { s
   const ch = (a: number, b?: number) => (p && b !== undefined ? pctChange(a, b) : null);
   const vs = p ? "vs. período anterior" : undefined;
   return (
-    <div className="space-y-8">
-      <div className="finance-primary-stats grid grid-cols-1 gap-x-8 border-b border-border pb-6 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="space-y-3">
+      <div className="finance-primary-stats grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Faturamento recebido" value={r.income_paid} delta={ch(r.income_paid, p?.income_paid)} hint={vs} />
         <Stat label="Despesas pagas" value={r.expense_paid} delta={ch(r.expense_paid, p?.expense_paid)} invert hint="Inclui repasses de comissão" />
         <Stat label="Lucro estimado" value={d.estimatedProfit} tone={d.estimatedProfit < 0 ? "neg" : undefined} delta={ch(d.estimatedProfit, pd?.estimatedProfit)} hint="Resultado − comissões a pagar" />
         <Stat label="Valores pendentes" value={r.income_pending + r.expense_pending} hint={`A receber ${money(r.income_pending)} · A pagar ${money(r.expense_pending)}`} />
       </div>
-      <div className="grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+      <div className="grid min-w-0 gap-3 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
         <FinancialTrend entries={entries.data ?? []} loading={entries.isLoading} failed={entries.isError} />
-        <section className="min-w-0 space-y-4" aria-label="Movimentações recentes">
+        <section className="min-w-0 space-y-4 rounded-lg border border-border bg-card p-5" aria-label="Movimentações recentes">
           <div className="flex items-center justify-between gap-2"><h2 className="text-lg font-semibold">Movimentações recentes</h2><Button variant="ghost" size="icon" aria-label="Ver todos os lançamentos" title="Ver todos os lançamentos" onClick={onEntries}><ArrowRight /></Button></div>
           {entries.isLoading ? <p className="text-sm text-muted-foreground">Carregando…</p> : entries.isError ? <p className="text-sm text-destructive">Não foi possível carregar as movimentações.</p> : !entries.data?.length ? <p className="py-8 text-sm text-muted-foreground">Nenhum lançamento no período.</p> : <ul className="divide-y divide-border">
             {entries.data.slice(0, 5).map((e) => <li key={e.id} className="flex items-start gap-3 py-3">
@@ -64,8 +64,9 @@ export function FinanceOverview({ shopId, mode, anchor, period, onEntries }: { s
           </ul>}
         </section>
       </div>
+      <RevenueBreakdown report={r} />
       <DetailSection title="Caixa, atendimentos e outros indicadores">
-        <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label="Resultado financeiro" value={d.result} tone={d.result < 0 ? "neg" : undefined} hint="Recebido − pago no período" />
           <Stat label="Saldo de caixa" value={r.cash_balance} tone={r.cash_balance < 0 ? "neg" : undefined} hint="Acumulado até o fim do período" />
           <Stat label="Receitas pendentes" value={r.income_pending} hint="Ainda não recebidas" />
@@ -77,9 +78,8 @@ export function FinanceOverview({ shopId, mode, anchor, period, onEntries }: { s
           <Stat label="Comissões a pagar" value={r.commission_pending_all} hint="Total em aberto, todos os períodos" />
         </div>
       </DetailSection>
-      <DetailSection title="Faturamento por profissional e serviço">
-        <RevenueBreakdown report={r} />
-        <div className="mt-6 grid min-w-0 gap-8 lg:grid-cols-2">
+      <DetailSection title="Tabelas por profissional e serviço">
+        <div className="grid min-w-0 gap-8 lg:grid-cols-2">
           <Table title="Faturamento por barbeiro" head={["Profissional", "Atend.", "Recebido", "Comissão"]} rows={r.by_barber.map((b) => [b.name, String(b.completed), money(b.revenue), money(b.commission)])} />
           <Table title="Faturamento por serviço" head={["Serviço", "Realizados", "Recebido"]} rows={r.by_service.map((s) => [s.service, String(s.completed), money(s.revenue)])} />
         </div>

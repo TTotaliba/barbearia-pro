@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { safeRedirect } from "@/lib/access";
+import heroPhoto from "@/assets/site/hero-default.jpg";
 import { Brand } from "@/components/layout/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -66,9 +67,9 @@ function AuthPage() {
 
   return (
     <div className="grid min-h-screen md:grid-cols-2">
-      <div className="hidden flex-col justify-between bg-ink p-12 text-primary-foreground md:flex">
+      <div className="hidden flex-col justify-between bg-cover bg-center p-12 md:flex" style={{ backgroundImage: `linear-gradient(rgb(8 8 8 / .55), rgb(8 8 8 / .85)), url(${heroPhoto})` }}>
         <Link to="/"><Brand /></Link>
-        <blockquote className="font-display text-3xl leading-snug">
+        <blockquote className="font-display text-4xl font-light leading-snug">
           A cadeira certa, no horário certo.<span className="text-accent"> Sua barbearia, organizada.</span>
         </blockquote>
       </div>

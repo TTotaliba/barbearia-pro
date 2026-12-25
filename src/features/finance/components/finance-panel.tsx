@@ -114,7 +114,7 @@ export function FinancePanel({ shopId, timezone, readOnly, canManageCommissions 
       {tab === "commissions" && <CommissionsTab shopId={shopId} period={period} timezone={timezone} readOnly={readOnly} canManage={canManageCommissions} />}
       {tab === "reports" && <ReportsTab shopId={shopId} period={period} label={cap(periodLabel(mode, period))} timezone={timezone} />}
       {tab === "entries" && (<>
-      <div className="grid gap-x-8 gap-y-3 border-b border-border pb-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label="Receitas" value={summary.income} icon={<ArrowUpCircle className="h-5 w-5 text-success" />} hint="Recebidas no período" />
         <Kpi label="Despesas" value={summary.expense} icon={<ArrowDownCircle className="h-5 w-5 text-destructive" />} hint="Pagas no período" />
         <Kpi label="Resultado" value={summary.balance} icon={<Scale className="h-5 w-5 text-primary" />} hint="Receitas − despesas" emphasis={summary.balance < 0 ? "neg" : "pos"} />
@@ -217,9 +217,9 @@ export function FinancePanel({ shopId, timezone, readOnly, canManageCommissions 
 
 export function Kpi({ label, value, icon, hint, emphasis }: { label: string; value: number; icon: React.ReactNode; hint: string; emphasis?: "pos" | "neg" }) {
   return (
-    <div className="min-w-0 py-3" data-kpi={label}>
+    <div className="min-w-0 rounded-lg border border-border bg-card p-5" data-kpi={label}>
       <div className="flex items-center justify-between text-sm text-muted-foreground">{label}{icon}</div>
-      <p className={cn("mt-2 text-2xl font-semibold tabular-nums", emphasis === "neg" && "text-destructive")}>{money(value)}</p>
+      <p className={cn("mt-2 font-display text-3xl font-light tabular-nums", emphasis === "neg" && "text-destructive")}>{money(value)}</p>
       <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
     </div>
   );
