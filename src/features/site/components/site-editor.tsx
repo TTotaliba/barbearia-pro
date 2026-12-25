@@ -199,7 +199,7 @@ export function SiteEditor({ data }: { data: SiteEditorData }) {
   return (
     <div className="space-y-6">
       {/* Header + actions */}
-      <div className="sticky top-0 z-20 -mx-6 border-b border-border bg-background/95 px-6 py-4 backdrop-blur md:-mx-10 md:px-10">
+      <div className="sticky top-0 z-20 -mx-5 border-b border-border bg-background/95 px-5 py-4 backdrop-blur md:-mx-8 md:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold md:text-3xl">Personalização do Site</h1>

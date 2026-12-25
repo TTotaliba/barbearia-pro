@@ -61,7 +61,7 @@ function ClientsPage() {
           {rows.map((c) => (
             <li key={c.id}>
               <button onClick={() => setOpenId(c.id)} className="flex w-full flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 text-left hover:bg-muted/60">
-                <span className="min-w-0 flex-1">
+                <span className="min-w-0 flex-1 basis-full sm:basis-0">
                   <span className="block font-medium">{c.name}</span>
                   <span className="block text-sm text-muted-foreground">{formatPhone(c.phone) || "Sem telefone"}</span>
                 </span>

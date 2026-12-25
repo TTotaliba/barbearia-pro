@@ -109,7 +109,7 @@ function MemberRow({ shopId, m, onChanged }: { shopId: string; m: TeamMember; on
   });
   return (
     <li className="flex flex-wrap items-center gap-4 p-4">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-full sm:basis-0">
         <p className="font-semibold">{m.name}</p>
         <p className="truncate text-sm text-muted-foreground">{m.email}</p>
       </div>

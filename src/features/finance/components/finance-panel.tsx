@@ -103,7 +103,7 @@ export function FinancePanel({ shopId, timezone, readOnly, canManageCommissions 
         </div>
       </section>
 
-      <div className="flex gap-1 overflow-x-auto border-b border-border" role="tablist" aria-label="Seções do financeiro">
+      <div className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border" role="tablist" aria-label="Seções do financeiro">
         {([["overview", "Visão geral"], ["entries", "Lançamentos"], ["commissions", "Comissões"], ["reports", "Relatórios"]] as const).map(([v, l]) => (
           <Button variant="ghost" key={v} role="tab" aria-selected={tab === v} onClick={() => setTab(v)}
             className={cn("-mb-px h-12 shrink-0 rounded-none whitespace-nowrap border-b-2 px-4 py-2 text-sm transition-colors hover:bg-transparent", tab === v ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>{l}</Button>

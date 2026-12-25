@@ -292,9 +292,9 @@ function DayColumn({ shopId, tz, date, pro, appointments, onOpen, showFree }: { 
         {items.map((it, i) =>
           it.kind === "appt" ? (
             <li key={it.a.id}>
-              <button onClick={() => onOpen(it.a)} className={cn("flex w-full items-start gap-3 border-l-4 px-4 py-3 text-left transition-colors hover:bg-muted/60", STATUS_BAR[it.a.status], !occupiesSlot(it.a.status) && "opacity-60")}>
+              <button onClick={() => onOpen(it.a)} className={cn("flex w-full flex-wrap items-start gap-x-3 gap-y-1 border-l-4 px-4 py-3 text-left transition-colors hover:bg-muted/60", STATUS_BAR[it.a.status], !occupiesSlot(it.a.status) && "opacity-60")}>
                 <span className="w-12 shrink-0 pt-0.5 font-semibold tabular-nums">{time(it.a.starts_at)}</span>
-                <span className="min-w-0 flex-1">
+                <span className="min-w-32 flex-1">
                   <span className="block truncate font-medium">{it.a.client_name}</span>
                   <span className="block truncate text-xs text-muted-foreground">{it.a.service_name} · {brl(it.a.price_cents)}</span>
                 </span>
