@@ -7,6 +7,13 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  // unzipper (via exceljs) imports @aws-sdk/client-s3 optionally, only for its
+  // S3 Open helper, which this app never uses. Keep it out of the server bundle.
+  vite: {
+    build: {
+      rolldownOptions: { external: ["@aws-sdk/client-s3"] },
+    },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
