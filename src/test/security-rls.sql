@@ -228,6 +228,39 @@ BEGIN
   END IF;
 END $$;
 
+-- Rule 6: a barber cannot change the price of their own appointment (it drives commissions and payments).
+RESET ROLE;
+DO $$
+DECLARE v_appointment uuid;
+BEGIN
+  INSERT INTO public.appointments(barbershop_id, client_id, barber_id, service_id, starts_at, ends_at, status, source)
+  VALUES ('81753a48-c2c1-4b9a-896f-ad4207a6aafc', 'fe2c8208-df27-4939-b1f0-07230824060d',
+    'b244a31d-fb91-4566-9b01-66f63c9f3480', 'b1b62fc1-4db0-41fb-bb91-39cfba69c297',
+    now() + interval '130 days', now() + interval '130 days 30 minutes', 'scheduled', 'staff')
+  RETURNING id INTO v_appointment;
+  PERFORM set_config('test.price_appointment', v_appointment::text, true);
+END $$;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"sub":"2eae8485-eb8e-49b3-855e-b08f1f52626e","role":"authenticated"}', true);
+DO $$
+DECLARE changed integer; v_price integer;
+BEGIN
+  BEGIN
+    UPDATE public.appointments SET price_cents = 1
+    WHERE id = current_setting('test.price_appointment')::uuid;
+    GET DIAGNOSTICS changed = ROW_COUNT;
+  EXCEPTION WHEN others THEN
+    changed := 0;
+  END;
+  RESET ROLE;
+  SELECT price_cents INTO v_price FROM public.appointments
+  WHERE id = current_setting('test.price_appointment')::uuid;
+  IF changed <> 0 OR v_price = 1 THEN
+    RAISE EXCEPTION 'Falha: barbeiro alterou o preço do próprio atendimento.';
+  END IF;
+END $$;
+
 RESET ROLE;
 SELECT 'Todos os testes de isolamento passaram; nenhuma alteração foi mantida.' AS security_test_result;
 ROLLBACK;
