@@ -3,7 +3,7 @@ import { Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Link, useMatches, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, Clock, LayoutDashboard, LogOut, Palette, Store, UserRound, Users, Contact, Wallet, HandCoins } from "lucide-react";
+import { CalendarDays, Clock, LayoutDashboard, LogOut, MessageCircle, Palette, Store, UserRound, Users, Contact, Wallet, HandCoins } from "lucide-react";
 import { accessQuery } from "@/lib/access";
 import { supabase } from "@/integrations/supabase/client";
 import { Brand } from "./brand";
@@ -82,6 +82,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <Link to="/painel/$shopId/equipe" params={{ shopId }} className={linkClass} activeProps={activeClass}>
                       <Users className="h-4 w-4" /> Equipe
                     </Link>
+                    <Link to="/painel/$shopId/assistente" params={{ shopId }} className={linkClass} activeProps={activeClass}>
+                      <MessageCircle className="h-4 w-4" /> Assistente do Site
+                    </Link>
                     <Link to="/painel/$shopId/site" params={{ shopId }} className={linkClass} activeProps={activeClass}>
                       <Palette className="h-4 w-4" /> Personalização do Site
                     </Link>
@@ -119,6 +122,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
             {activeShops[0]?.role === "owner" && (
               <Link to="/painel/$shopId/equipe" params={{ shopId: activeShops[0].barbershop.id }}>Equipe</Link>
+            )}
+            {activeShops[0]?.role === "owner" && (
+              <Link to="/painel/$shopId/assistente" params={{ shopId: activeShops[0].barbershop.id }}>Assistente</Link>
             )}
             {activeShops[0]?.role === "owner" && (
               <Link to="/painel/$shopId/site" params={{ shopId: activeShops[0].barbershop.id }}>Site</Link>
@@ -173,6 +179,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                           <>
                             <Link to="/painel/$shopId/equipe" params={{ shopId }} onClick={close} className={mLink} activeProps={activeClass}>
                               <Users className={mIcon} /> Equipe
+                            </Link>
+                            <Link to="/painel/$shopId/assistente" params={{ shopId }} onClick={close} className={mLink} activeProps={activeClass}>
+                              <MessageCircle className={mIcon} /> Assistente do Site
                             </Link>
                             <Link to="/painel/$shopId/site" params={{ shopId }} onClick={close} className={mLink} activeProps={activeClass}>
                               <Palette className={mIcon} /> Personalização do Site

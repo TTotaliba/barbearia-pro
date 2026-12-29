@@ -31,6 +31,15 @@ export interface SiteData {
   onlineBooking: boolean;
 }
 
+export const COLOR_PRESETS = [
+  { name: "Ouro clássico", primary: "#c8a24a", secondary: "#1a1a1a" },
+  { name: "Cobre", primary: "#c27a43", secondary: "#1c1512" },
+  { name: "Madeira", primary: "#d2b48c", secondary: "#2a1d15" },
+  { name: "Marfim", primary: "#e6d8b8", secondary: "#121212" },
+  { name: "Verde inglês", primary: "#c8a24a", secondary: "#1d2a22" },
+  { name: "Bordô", primary: "#d4a857", secondary: "#2b1418" },
+];
+
 export const DEFAULT_TAGLINE = "Tradição, estilo e precisão em cada corte.";
 
 /** Every storage path a site document references (used for signing and cleanup). */

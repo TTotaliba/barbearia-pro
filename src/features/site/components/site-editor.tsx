@@ -3,7 +3,7 @@ import { useFieldArray, useForm, type FieldErrors, type UseFormRegisterReturn } 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
-import { ArrowDown, ArrowUp, ExternalLink, Eye, ImagePlus, Loader2, Plus, Rocket, Save, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Eye, ImagePlus, Loader2, MessageCircle, Plus, Rocket, Save, Sparkles, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,20 +20,11 @@ import { formatDate } from "@/features/barbershops/api";
 import heroDefault from "@/assets/site/hero-default.jpg";
 import aboutDefault from "@/assets/site/about-default.jpg";
 import { discardDraft, publishSite, saveDraft, uploadSiteImage, type SiteEditorData } from "../api";
-import { DEFAULT_TAGLINE } from "../model";
+import { COLOR_PRESETS, DEFAULT_TAGLINE } from "../model";
 import { draftFrom, HEX_RE, LIMITS, siteDraftSchema, type SiteDraft, type SiteDraftInput } from "../schemas";
 import { ImageField } from "./image-field";
 import { ServicesManager } from "./services-manager";
 import { useLogoUrl } from "@/features/barbershops/api";
-
-const PRESETS = [
-  { name: "Ouro clássico", primary: "#c8a24a", secondary: "#1a1a1a" },
-  { name: "Cobre", primary: "#c27a43", secondary: "#1c1512" },
-  { name: "Madeira", primary: "#d2b48c", secondary: "#2a1d15" },
-  { name: "Marfim", primary: "#e6d8b8", secondary: "#121212" },
-  { name: "Verde inglês", primary: "#c8a24a", secondary: "#1d2a22" },
-  { name: "Bordô", primary: "#d4a857", secondary: "#2b1418" },
-];
 
 const SUGGESTED_HIGHLIGHTS = [
   { title: "Profissionais experientes", text: "Técnica apurada em cortes clássicos e modernos." },
@@ -218,6 +209,11 @@ export function SiteEditor({ data }: { data: SiteEditorData }) {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link to="/painel/$shopId/assistente" params={{ shopId: data.shopId }}>
+                <MessageCircle className="h-4 w-4" /> Mudar pelo chat
+              </Link>
+            </Button>
             {data.hasDraft && !isDirty && (
               <Button type="button" variant="ghost" disabled={busy} onClick={() => discard.mutate()}>
                 <Undo2 className="h-4 w-4" /> Descartar rascunho
@@ -271,7 +267,7 @@ export function SiteEditor({ data }: { data: SiteEditorData }) {
 
           <Card title="Cores" description="A cor principal destaca botões e detalhes; a secundária é o fundo do banner e do topo.">
             <div className="flex flex-wrap gap-2">
-              {PRESETS.map((p) => (
+              {COLOR_PRESETS.map((p) => (
                 <button
                   key={p.name}
                   type="button"

@@ -61,6 +61,12 @@ async function fetchSiteEditor(shopId: string): Promise<SiteEditorData> {
       };
 }
 
+/** Fresh copy of what the site chat works on (draft if any, otherwise the published site). */
+export async function loadSiteChat(shopId: string) {
+  const e = await fetchSiteEditor(shopId);
+  return { draft: draftFrom(e.identity, e.publishedRaw, e.draftRaw), hasDraft: e.hasDraft, services: e.services };
+}
+
 async function signPaths(paths: string[]): Promise<Record<string, string>> {
   const urls: Record<string, string> = {};
   if (!paths.length) return urls;

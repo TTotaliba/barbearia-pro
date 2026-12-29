@@ -12,6 +12,9 @@ export const Route = createFileRoute("/_authenticated/painel/$shopId/previa")({
     if (!context.isOwner) throw redirect({ to: "/painel/$shopId/agenda", params });
   },
   staticData: { bare: true },
+  // embed: shown inside the site assistant, which has its own publish button.
+  validateSearch: (search: Record<string, unknown>): { embed?: true } =>
+    search["embed"] === true || search["embed"] === "true" ? { embed: true } : {},
   head: () => ({ meta: [{ title: "Prévia do site — BarberPro" }, { name: "robots", content: "noindex" }] }),
   loader: ({ context, params }) => context.queryClient.fetchQuery(sitePreviewQuery(params.shopId)),
   component: PreviewPage,
@@ -19,6 +22,7 @@ export const Route = createFileRoute("/_authenticated/painel/$shopId/previa")({
 
 function PreviewPage() {
   const { shopId } = Route.useParams();
+  const { embed } = Route.useSearch();
   const qc = useQueryClient();
   const { data } = useSuspenseQuery(sitePreviewQuery(shopId));
   const publish = useMutation({
@@ -33,6 +37,8 @@ function PreviewPage() {
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  if (embed) return <SiteTemplate site={data.site} />;
 
   return (
     <div style={{ "--site-top": "56px" } as CSSProperties}>
