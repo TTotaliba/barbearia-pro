@@ -70,6 +70,13 @@ describe("chat do site: fotos", () => {
   ])("%s", (text, expected) => {
     expect(ops(text, F)).toEqual([expected]);
   });
+  it.each([
+    ["bota essa na galeria com a legenda degradê navalhado", "degradê navalhado"],
+    ["coloca com a legenda Corte do João na galeria", "Corte do João"],
+    ["põe na galeria com legenda", ""],
+  ])("legenda sem dois-pontos: %s", (text, caption) => {
+    expect(ops(text, F)).toEqual([{ op: "gallery_add", photo: "nova", caption }]);
+  });
   it("adiciona várias fotos de uma vez, mas não em lugar de foto única", () => {
     const photos = ["x", "y"];
     expect(ops("põe na galeria", { photos })).toHaveLength(2);
@@ -102,6 +109,35 @@ describe("chat do site: fotos", () => {
     expect(ops("usa essa mesma foto no banner", { lastPhotos: ["velha"] })).toEqual([
       { op: "set_image", target: "banner", photo: "velha" },
     ]);
+  });
+});
+
+describe("chat do site: pedidos que não devem mudar nada", () => {
+  it.each([
+    "não quero remover o João",
+    "não apaga a foto 2",
+    "Não muda o preço da barba para 50",
+    "não precisa trocar a logo",
+  ])("%s", (text) => {
+    const t = say(text);
+    expect(t.operations).toEqual([]);
+    expect(t.services).toEqual([]);
+    expect(t.pending).toBeNull();
+  });
+  it("uma recusa com foto pergunta onde usar", () => {
+    const t = say("não quero na logo", F);
+    expect(t.operations).toEqual([]);
+    expect(t.pending).toEqual({ kind: "place_photo", photos: ["nova"] });
+  });
+  it("um pedido novo não vira nome de barbeiro, slogan nem legenda", () => {
+    expect(ops("quero mudar a logo", { pending: { kind: "new_barber", photo: null } })).toEqual([]);
+    expect(ops("Trocar banner", { pending: { kind: "value", field: "tagline" } })).toEqual([]);
+    expect(ops("Mudar cores", { pending: { kind: "caption", id: "a" } })).toEqual([]);
+  });
+  it("um slogan que começa com verbo ou com não continua valendo", () => {
+    const pending = { kind: "value", field: "tagline" } as const;
+    for (const value of ["Mude seu visual", "Não mude de barbeiro"])
+      expect(ops(value, { pending })).toEqual([{ op: "set_text", field: "tagline", value }]);
   });
 });
 

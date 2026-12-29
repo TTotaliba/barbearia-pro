@@ -150,8 +150,9 @@ export function SiteAssistant({ shopId }: { shopId: string }) {
     },
     onError: (e: Error, input) => {
       // Give the message back so the owner can simply send it again.
-      setAttached(input.photos);
-      setText(input.message);
+      // A quick reply leaves the composer as it was, so never overwrite what is there.
+      if (input.photos.length) setAttached(input.photos);
+      setText((current) => current || input.message);
       setMessages((l) => [
         ...l,
         {

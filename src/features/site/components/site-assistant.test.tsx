@@ -128,6 +128,14 @@ describe("chat do site", () => {
     expect(mocks.update).toHaveBeenCalledTimes(1);
     expect(mocks.update).toHaveBeenCalledWith("s", { price_cents: 4500 });
   });
+  it("erro em um botão rápido não apaga a foto já anexada", async () => {
+    mocks.load.mockRejectedValue(new Error("Sem conexão."));
+    open();
+    await attach();
+    fireEvent.click(screen.getByRole("button", { name: "Mudar cores" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sem conexão.");
+    expect(screen.getByAltText("Foto anexada")).toBeInTheDocument();
+  });
   it("se não conseguir salvar, avisa e devolve a mensagem", async () => {
     mocks.save.mockRejectedValue(new Error("Sem permissão."));
     open();

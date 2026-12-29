@@ -143,6 +143,19 @@ function valueIn(text: string, from = 0): Value | null {
   return separator ? cut(from + separator.index + separator[0].length) : null;
 }
 
+/** Caption sent along with a photo, also without punctuation: "na galeria com a legenda degradê". */
+function captionIn(text: string, n: string): Value | null {
+  const marked = valueIn(text);
+  if (marked) return marked;
+  const intro = /\blegenda\s+(?:(?:de|dela|sendo)\s+)?/.exec(n);
+  if (!intro) return null;
+  const start = intro.index + intro[0].length;
+  const tail = n.slice(start).search(/(^|[\s,]+)(na|no|pra|para)\s+(a\s+)?(galeria|site)\b/);
+  const end = tail < 0 ? text.length : start + tail;
+  const value = text.slice(start, end).trim();
+  return value ? { value, start, end } : null;
+}
+
 const without = (n: string, v: Value | null) =>
   v ? n.slice(0, v.start) + " ".repeat(v.end - v.start) + n.slice(v.end) : n;
 
@@ -607,8 +620,20 @@ export function interpret(message: string, ctx: ChatContext): ChatTurn {
   return command(ctx, text, n);
 }
 
+const MENU_COMMANDS = new Set(MENU.map(plain));
+/** "não quero remover o João": a refusal, never a request. */
+const REFUSAL =
+  /^(eu )?nao (quero|queria|precisa\w*|e (para|pra)|remov\w*|exclu\w*|apag\w*|tir\w*|delet\w*|retir\w*|troc\w*|troqu\w*|mud\w*|alter\w*|coloc\w*|coloqu\w*|adicion\w*)\b/;
+/** A new request typed where a person's name was expected. */
+const REQUEST =
+  /^(eu )?(quer(o|ia)|troc(a|ar|ue)|mud(a|ar|e)|remov(e|er|a)|apag(a|ar|ue)|tir(a|ar|e)|coloc(a|ar)|coloque|adicion(a|ar|e))\b/;
+
 /** The message answers the last question; null when it does not look like an answer. */
 function answer(ctx: ChatContext, pending: Pending, text: string, n: string): ChatTurn | null {
+  if (MENU_COMMANDS.has(n)) return null;
+  const expectsName =
+    pending.kind === "new_barber" || (pending.kind === "barber_text" && pending.field === "name");
+  if (expectsName && (REQUEST.test(n) || REFUSAL.test(n))) return null;
   switch (pending.kind) {
     case "place_photo":
       return placeIn(n) || /\bbarbeir/.test(n) || named(n, ctx.draft.team, 3).length
@@ -670,7 +695,12 @@ function answer(ctx: ChatContext, pending: Pending, text: string, n: string): Ch
 }
 
 function withPhotos(ctx: ChatContext, text: string, n: string, photos: string[]): ChatTurn {
-  const v = /\blegenda\b/.test(n) || /["“”]/.test(text) ? valueIn(text) : null;
+  if (REFUSAL.test(n))
+    return turn("Certo. Onde você quer usar a foto?", {
+      choices: PLACES,
+      pending: { kind: "place_photo", photos },
+    });
+  const v = /\blegenda\b/.test(n) || /["“”]/.test(text) ? captionIn(text, n) : null;
   const rest = without(n, v);
   const place = placeIn(rest);
   if (place === "gallery") {
@@ -709,6 +739,8 @@ function withPhotos(ctx: ChatContext, text: string, n: string, photos: string[])
 }
 
 function command(ctx: ChatContext, text: string, n: string): ChatTurn {
+  if (REFUSAL.test(n))
+    return turn("Tudo bem, não mudei nada. Se quiser outra mudança, escreva só o que devo fazer.");
   if (/^(publi\w+|pode publicar)\b/.test(n))
     return turn("Para colocar no ar, toque no botão Publicar no site.");
   if (/^(desfaz\w*|volta\w*)\b/.test(n))
