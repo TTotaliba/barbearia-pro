@@ -60,6 +60,9 @@ export const accessQuery = () =>
     },
   });
 
+/** Accepts only same-app paths. Browsers read "/\" as "//" and drop control characters, so both are refused. */
 export function safeRedirect(value: unknown): string {
-  return typeof value === "string" && value.startsWith("/") && !value.startsWith("//") ? value : "/dashboard";
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return "/dashboard";
+  // eslint-disable-next-line no-control-regex
+  return /[\\\u0000-\u001f]/.test(value) ? "/dashboard" : value;
 }

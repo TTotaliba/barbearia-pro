@@ -1,14 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
-const originSchema = z
-  .string()
-  .url()
-  .refine((v) => /^https?:\/\//.test(v), "Origem inválida")
-  .transform((v) => new URL(v).origin);
+import { passwordSetupRedirect } from "@/features/barbershops/redirects";
 
 async function assertOwner(supabase: SupabaseClient<Database>, userId: string, shopId: string) {
   const { data, error } = await supabase.rpc("has_shop_role", { _uid: userId, _shop: shopId, _role: "owner" });
@@ -29,7 +25,6 @@ export const inviteBarber = createServerFn({ method: "POST" })
         shopId: z.string().uuid(),
         name: z.string().trim().min(2, "Informe o nome").max(100),
         email: z.string().trim().toLowerCase().email("E-mail inválido").max(255),
-        origin: originSchema,
       })
       .parse(input),
   )
@@ -62,7 +57,7 @@ export const inviteBarber = createServerFn({ method: "POST" })
     } else {
       const { data: inv, error: invErr } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
         data: { full_name: data.name },
-        redirectTo: `${data.origin}/definir-senha`,
+        redirectTo: passwordSetupRedirect(getRequest().url),
       });
       if (invErr || !inv.user) {
         console.error("[inviteBarber] invite failed", invErr);
@@ -87,7 +82,7 @@ export const inviteBarber = createServerFn({ method: "POST" })
 export const resendBarberInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) =>
-    z.object({ shopId: z.string().uuid(), membershipId: z.string().uuid(), origin: originSchema }).parse(input),
+    z.object({ shopId: z.string().uuid(), membershipId: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -104,7 +99,7 @@ export const resendBarberInvite = createServerFn({ method: "POST" })
     const { data: u, error: uErr } = await supabaseAdmin.auth.admin.getUserById(m.user_id);
     if (uErr || !u.user?.email) throw new Error("Conta do barbeiro não encontrada.");
     if (u.user.last_sign_in_at) throw new Error("O barbeiro já ativou a conta.");
-    const { error: invErr } = await supabaseAdmin.auth.admin.inviteUserByEmail(u.user.email, { redirectTo: `${data.origin}/definir-senha` });
+    const { error: invErr } = await supabaseAdmin.auth.admin.inviteUserByEmail(u.user.email, { redirectTo: passwordSetupRedirect(getRequest().url) });
     if (invErr) throw new Error(`Não foi possível reenviar o convite: ${invErr.message}`);
     return { email: u.user.email };
   });

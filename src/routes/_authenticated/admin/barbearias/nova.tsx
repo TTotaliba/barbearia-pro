@@ -21,7 +21,7 @@ function NewShop() {
   const mutation = useMutation({
     mutationFn: async ({ values, logo }: { values: CreateBarbershopInput; logo: LogoChange }) => {
       const shop = createBarbershopSchema.parse(values);
-      const res = await create({ data: { shop, origin: window.location.origin } });
+      const res = await create({ data: { shop } });
       let logoFailed = false;
       if (logo.file) {
         try {

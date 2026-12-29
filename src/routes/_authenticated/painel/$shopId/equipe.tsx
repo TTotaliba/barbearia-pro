@@ -95,7 +95,7 @@ function MemberRow({ shopId, m, onChanged }: { shopId: string; m: TeamMember; on
     onError: (e: Error) => toast.error(e.message),
   });
   const resendInvite = useMutation({
-    mutationFn: () => resend({ data: { shopId, membershipId: m.id, origin: window.location.origin } }),
+    mutationFn: () => resend({ data: { shopId, membershipId: m.id } }),
     onSuccess: (r) => toast.success(`Convite reenviado para ${r.email}.`),
     onError: (e: Error) => toast.error(e.message),
   });
@@ -143,7 +143,7 @@ function InviteDialog({ shopId, onClose, onDone }: { shopId: string; onClose: ()
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const send = useMutation({
-    mutationFn: () => invite({ data: { shopId, name, email, origin: window.location.origin } }),
+    mutationFn: () => invite({ data: { shopId, name, email } }),
     onSuccess: (r) => {
       toast.success(r.invited ? `Convite enviado para ${r.email}. O barbeiro vai criar a própria senha.` : r.reactivated ? "Barbeiro reativado na equipe." : `${r.email} já tinha conta e foi adicionado à equipe.`);
       onDone();

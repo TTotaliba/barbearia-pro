@@ -7,12 +7,6 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createBarbershopSchema } from "./schemas";
 import { passwordSetupRedirect } from "./redirects";
 
-const originSchema = z
-  .string()
-  .url()
-  .refine((v) => /^https?:\/\//.test(v), "Origem inválida")
-  .transform((v) => new URL(v).origin);
-
 async function assertPlatformAdmin(supabase: SupabaseClient<Database>, userId: string) {
   const { data, error } = await supabase.rpc("is_platform_admin", { _uid: userId });
   if (error || !data) throw new Error("Acesso restrito ao Superadmin.");
@@ -27,12 +21,12 @@ async function assertPlatformAdmin(supabase: SupabaseClient<Database>, userId: s
 export const createBarbershop = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) =>
-    z.object({ shop: createBarbershopSchema, origin: originSchema }).parse(input),
+    z.object({ shop: createBarbershopSchema }).parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertPlatformAdmin(supabase, userId);
-    const { shop, origin } = data;
+    const { shop } = data;
 
     const { data: taken, error: slugErr } = await supabase
       .from("barbershops")
@@ -55,7 +49,7 @@ export const createBarbershop = createServerFn({ method: "POST" })
     if (!ownerId) {
       const { data: inv, error: invErr } = await supabaseAdmin.auth.admin.inviteUserByEmail(shop.ownerEmail, {
         data: { full_name: shop.ownerName },
-        redirectTo: `${origin}/definir-senha`,
+        redirectTo: passwordSetupRedirect(getRequest().url),
       });
       if (invErr || !inv.user) {
         console.error("[createBarbershop] invite failed", invErr);
